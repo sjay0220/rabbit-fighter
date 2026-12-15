@@ -1,0 +1,26 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #0d0f1a;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#game {
+  /* 화면이 좁은 폰에서도 전체가 보이도록 비율을 유지하며 축소 */
+  width: min(900px, 100vw);
+  height: auto;
+  aspect-ratio: 900 / 420;
+  display: block;
+  outline: none;
+  background: #1b1f3b;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
