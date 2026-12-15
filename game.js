@@ -16,6 +16,11 @@ const SHOUTS = [
   '하아?',
 ];
 
+// 배경음악: 게임 시작(첫 클릭) 때 재생, 게임오버 때 정지
+const bgm = new Audio('assets/bgm.mp3');
+bgm.loop = true;
+bgm.volume = 0.4;
+
 const CONFIG = {
   width: 900,
   height: 420,
@@ -502,6 +507,8 @@ class Game {
   start() {
     this.reset();
     this.state = 'playing';
+    bgm.currentTime = 0;
+    bgm.play().catch(() => {});               // 사용자 입력 직후라 재생이 허용됨
   }
 
   /* ----- 입력 ----- */
@@ -616,6 +623,7 @@ class Game {
 
   finishGame() {
     this.state = 'over';
+    bgm.pause();
     this.overTimer = 0;
     this.newBest = this.score > this.best;
     if (this.newBest) {
