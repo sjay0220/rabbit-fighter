@@ -24,7 +24,7 @@ const CONFIG = {
     pointsPerLevel: 100,        // 100점마다 레벨 +1 (1~100 Lv1, 101~200 Lv2 ...)
   },
   maxDeltaSec: 0.05,            // 탭 복귀 등으로 dt가 튀는 것을 막는 상한(50ms)
-  storageKey: 'twoClickFighter.best',
+  storageKey: 'usagiTobeolJeon.best',
 
   player: { x: 450 },
 
