@@ -136,7 +136,7 @@ const sheets = {};
 function loadSprites() {
   for (const key of Object.keys(SPRITES)) {
     const cfg = SPRITES[key];
-    const sheet = { cfg, img: null, ok: false };
+    const sheet = { cfg, img: null, ok: false, loading: true };
     sheets[key] = sheet;
 
     const img = new Image();
@@ -144,8 +144,9 @@ function loadSprites() {
       // 프레임 크기보다 작은 이미지는 잘못된 파일로 보고 임시 도형을 쓴다
       sheet.img = img;
       sheet.ok = img.naturalWidth >= cfg.frameWidth && img.naturalHeight >= cfg.frameHeight;
+      sheet.loading = false;
     };
-    img.onerror = () => { sheet.ok = false; };  // 조용히 폴백
+    img.onerror = () => { sheet.ok = false; sheet.loading = false; };
     img.src = cfg.src;
   }
 }
@@ -196,7 +197,7 @@ function drawActor(anim, x, y, facing, drawShape) {
       cfg.frameWidth, cfg.frameHeight,
       -dw / 2, -dh, dw, dh                    // 하단 중앙 기준
     );
-  } else {
+  } else if (!sheet.loading) {
     drawShape(ctx, anim);
   }
   ctx.restore();
