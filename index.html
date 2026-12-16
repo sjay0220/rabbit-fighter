@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>우사기 토벌전</title>
-  <link rel="stylesheet" href="style.css">
+  <title>지이카와의 토벌전</title>
+  <link rel="stylesheet" href="style.css?v=20261216-6">
 </head>
 <body class="locked">
   <main id="password-screen" aria-labelledby="password-title">
@@ -33,7 +33,7 @@
     </section>
   </main>
   <main id="character-screen" aria-labelledby="character-title" hidden>
-    <p class="selection-eyebrow">우사기 토벌전</p>
+    <p class="selection-eyebrow">지이카와의 토벌전</p>
     <fieldset class="difficulty-selector">
       <legend>난이도 선택</legend>
       <label><input type="radio" name="difficulty" value="easy"> 쉬움</label>
@@ -54,13 +54,26 @@
         <span class="character-name">지아의 우사기</span>
         <span class="character-check" aria-hidden="true">✓</span>
       </button>
+      <button type="button" class="character-card" data-character="white_bear" aria-pressed="false">
+        <span class="character-number">03</span>
+        <span class="character-art character-white-bear" role="img" aria-label="치이카와"></span>
+        <span class="character-name">치이카와</span>
+        <span class="character-check" aria-hidden="true">✓</span>
+      </button>
+      <button type="button" class="character-card" data-character="jia_pink" aria-pressed="false">
+        <span class="character-number">04</span>
+        <span class="character-art character-jia-pink" role="img" aria-label="지아의 치이카와"></span>
+        <span class="character-name">지아의 치이카와</span>
+        <span class="character-check" aria-hidden="true">✓</span>
+      </button>
     </div>
     <button type="button" id="character-start" disabled>토벌하러 가기 <span aria-hidden="true">→</span></button>
+    <p id="game-load-error" role="alert"></p>
   </main>
-  <div id="game-container">
+  <div id="game-container" hidden>
     <button type="button" id="back-to-characters" hidden>설정</button>
     <canvas id="game" width="900" height="420" hidden></canvas>
   </div>
-  <script src="auth.js"></script>
+  <script src="auth.js?v=20261216-6"></script>
 </body>
 </html>

@@ -85,7 +85,7 @@ const CONFIG = {
  * ========================================================= */
 const SPRITES = {
   enemyThird: {
-    src: 'assets/enemy_3.png',
+    src: 'assets/enemy_white.png',
     frameWidth: 96, frameHeight: 96,
     scale: 1,
     animations: {
@@ -94,7 +94,7 @@ const SPRITES = {
     },
   },
   player: {
-    src: 'assets/player.png',
+    src: 'assets/player_jia_staff.png',
     frameWidth: 128, frameHeight: 128,
     scale: 1,                   // 화면에 그릴 배율
     animations: {
@@ -131,7 +131,20 @@ function applyDifficulty() {
   CONFIG.combat.attackRange = easy ? 169 : 130;
 }
 applyDifficulty();
-if (canvas.dataset.player === 'usagi') SPRITES.player.src = 'assets/player_temp.png';
+function applyCharacter() {
+  // 대기 프레임의 귀 끝~발 높이 기준. 무기는 높이에 포함하지 않는다.
+  const characters = {
+    usagi: { src: 'assets/player_usagi.png?v=3', bodyHeight: 99, footY: 116 },
+    jia: { src: 'assets/player_jia_staff.png', bodyHeight: 116, footY: 122, visualBoost: 1.15 },
+    jia_pink: { src: 'assets/player_jia_pink.png', bodyHeight: 122, footY: 124 },
+    white_bear: { src: 'assets/player_white_bear.png', bodyHeight: 90, footY: 125 },
+  };
+  const character = characters[canvas.dataset.player] || characters.jia;
+  SPRITES.player.src = character.src;
+  SPRITES.player.scale = 96 / character.bodyHeight * (character.visualBoost || 1);
+  SPRITES.player.groundOffset = (128 - character.footY) * SPRITES.player.scale;
+}
+applyCharacter();
 const ctx = canvas.getContext('2d');
 canvas.width = CONFIG.width;
 canvas.height = CONFIG.height;
@@ -201,7 +214,7 @@ function drawActor(anim, x, y, facing, drawShape) {
       sheet.img,
       anim.frame() * cfg.frameWidth, a.row * cfg.frameHeight,
       cfg.frameWidth, cfg.frameHeight,
-      -dw / 2, -dh, dw, dh                    // 하단 중앙 기준
+      -dw / 2, -dh + (cfg.groundOffset || 0), dw, dh // 캐릭터별 발 위치 보정
     );
   } else if (!sheet.loading) {
     drawShape(ctx, anim);
@@ -767,10 +780,17 @@ class Game {
     ctx.font = 'bold 22px "Malgun Gothic", Arial, sans-serif';
     txt('Combo +' + this.combo, W / 2, 104);
 
+    const difficultyText = '난이도 · ' + (canvas.dataset.difficulty === 'easy' ? '쉬움' : '보통');
+    const bestText = 'BEST ' + this.best;
+    ctx.font = 'bold 24px "Malgun Gothic", Arial, sans-serif';
+    ctx.shadowColor = 'rgba(45, 35, 30, 0.5)';
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 2;
     ctx.textAlign = 'right';
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.font = '16px "Malgun Gothic", Arial, sans-serif';
-    txt('BEST ' + this.best, W - 20, 76);
+    ctx.fillStyle = '#ffffff';
+    txt(difficultyText, W - 28, 44);
+    ctx.fillStyle = '#ffe681';
+    txt(bestText, W - 28, 78);
     ctx.restore();
   }
 
@@ -1011,11 +1031,16 @@ const keysHeld = { '-1': false, '1': false };
 function drawRangeGuide(px, range, held) {
   const gy = CONFIG.groundY;
   const side = (dir, x) => {
-    ctx.fillStyle = held[dir] ? 'rgba(120,220,255,0.6)' : 'rgba(120,200,255,0.35)';
-    ctx.fillRect(x, gy - 4, range, 8);
-    ctx.strokeStyle = held[dir] ? 'rgba(200,240,255,0.95)' : 'rgba(200,240,255,0.5)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x, gy - 4, range, 8);
+    ctx.save();
+    ctx.fillStyle = held[dir] ? '#ffe66d' : '#22c8ff';
+    ctx.fillRect(x, gy - 5, range, 10);
+    ctx.strokeStyle = '#153b61';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, gy - 5, range, 10);
+    ctx.strokeStyle = held[dir] ? '#fff9d6' : '#c9f5ff';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 2, gy - 3, range - 4, 6);
+    ctx.restore();
   };
   side(-1, px - range);
   side(1, px);
@@ -1061,7 +1086,7 @@ window.addEventListener('character-selection-opened', () => {
 });
 window.addEventListener('character-selected', () => {
   applyDifficulty();
-  SPRITES.player.src = canvas.dataset.player === 'usagi' ? 'assets/player_temp.png' : 'assets/player.png';
+  applyCharacter();
   loadSprites();
   game.reset();
   game.state = 'title';

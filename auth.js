@@ -1,6 +1,7 @@
 'use strict';
 
 (() => {
+  const assetVersion = new URL(document.currentScript.src).search;
   const storageKey = 'usagiTobeolJeon.auth.v1';
   const screen = document.getElementById('password-screen');
   const slots = document.querySelectorAll('#password-digits span');
@@ -9,6 +10,15 @@
   let unlocked = false;
   let selectedCharacter = null;
   let gameLoaded = false;
+  document.querySelectorAll('input[name="difficulty"]').forEach(input => {
+    function updateSelection() {
+      document.querySelectorAll('input[name="difficulty"]').forEach(radio => {
+        radio.parentElement.classList.toggle('selected', radio.checked);
+      });
+    }
+    input.addEventListener('change', updateSelection);
+    updateSelection();
+  });
 
   function enterGame() {
     if (unlocked) return;
@@ -37,6 +47,8 @@
     document.getElementById('character-screen').hidden = true;
     document.body.classList.remove('selecting');
     document.getElementById('game').hidden = false;
+    document.getElementById('game-container').hidden = false;
+    document.getElementById('game-load-error').textContent = '';
     document.getElementById('back-to-characters').hidden = false;
     if (gameLoaded) {
       window.dispatchEvent(new Event('character-selected'));
@@ -44,13 +56,20 @@
     }
     gameLoaded = true;
     const script = document.createElement('script');
-    script.src = 'game.js';
+    script.src = 'game.js' + assetVersion;
+    script.onerror = () => {
+      gameLoaded = false;
+      script.remove();
+      document.getElementById('back-to-characters').click();
+      document.getElementById('game-load-error').textContent = '게임을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+    };
     document.body.appendChild(script);
   });
 
   document.getElementById('back-to-characters').addEventListener('click', () => {
     window.dispatchEvent(new Event('character-selection-opened'));
     document.getElementById('game').hidden = true;
+    document.getElementById('game-container').hidden = true;
     document.getElementById('back-to-characters').hidden = true;
     document.body.classList.add('selecting');
     document.getElementById('character-screen').hidden = false;
