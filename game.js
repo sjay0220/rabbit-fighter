@@ -665,6 +665,11 @@ class Game {
       this.best = this.score;
       saveBest(this.best);
     }
+    window.dispatchEvent(new CustomEvent('game-finished', { detail: {
+      score: this.score,
+      difficulty: canvas.dataset.difficulty === 'easy' ? 'easy' : 'normal',
+      character: canvas.dataset.player,
+    } }));
   }
 
   /* ----- 갱신 ----- */

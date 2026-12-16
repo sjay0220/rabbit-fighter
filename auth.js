@@ -22,6 +22,7 @@
     });
   }
   window.addEventListener('resize', fitScreens);
+  window.addEventListener('nickname-layout', fitScreens);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', fitScreens);
   requestAnimationFrame(fitScreens);
   document.querySelectorAll('input[name="difficulty"]').forEach(input => {
@@ -57,6 +58,8 @@
 
   document.getElementById('character-start').addEventListener('click', () => {
     if (!selectedCharacter) return;
+    window.dispatchEvent(new Event('game-preparing'));
+    document.getElementById('score-submit-status').textContent = '';
     document.getElementById('game').dataset.player = selectedCharacter;
     document.getElementById('game').dataset.difficulty = document.querySelector('input[name="difficulty"]:checked').value;
     document.getElementById('character-screen').hidden = true;
@@ -103,12 +106,14 @@
     digits += digit;
     render();
     if (digits.length !== 4) return;
-    if (digits === '1021' || digits === '0603') {
+    if (digits === '1021' || digits === '0603' || digits === '0602') {
+      const adminRequested = digits === '0602';
       try { localStorage.setItem(storageKey, 'verified'); } catch (_) {
         // 영구 저장이 제한되면 현재 탭 세션에 저장한다.
         try { sessionStorage.setItem(storageKey, 'verified'); } catch (_) {}
       }
       enterGame();
+      if (adminRequested) window.dispatchEvent(new Event('admin-access-requested'));
     } else {
       error.textContent = '비밀번호가 틀렸습니다';
     }
