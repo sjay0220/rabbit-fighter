@@ -174,7 +174,7 @@ test('권한 없는 이메일 계정은 관리자 UI에 진입하지 못한다',
   assert.equal(h.get('leaderboard-dialog').open, undefined);
 });
 
-test('0602 진입 전에는 관리자 로그인 버튼과 창을 숨긴다', async () => {
+test('0220 진입 전에는 관리자 로그인 버튼과 창을 숨긴다', async () => {
   const h = harness();
   assert.equal(h.get('admin-login-open').hidden, true);
   await h.get('admin-login-open').click();
@@ -184,7 +184,7 @@ test('0602 진입 전에는 관리자 로그인 버튼과 창을 숨긴다', asy
   assert.equal(h.get('admin-dialog').open, true);
 });
 
-test('0602 진입 상태는 같은 탭에서 복원하고 일반 진입 시 해제한다', () => {
+test('0220 진입 상태는 같은 탭에서 복원하고 일반 진입 시 해제한다', () => {
   const h = harness(true);
   assert.equal(h.get('admin-login-open').hidden, false);
   h.emit('admin-entry-cleared');

@@ -117,8 +117,8 @@
     digits += digit;
     render();
     if (digits.length !== 4) return;
-    if (digits === '1021' || digits === '0603' || digits === '0602') {
-      const adminRequested = digits === '0602';
+    if (digits === '1021' || digits === '0603' || digits === '0220') {
+      const adminRequested = digits === '0220';
       try {
         if (adminRequested) sessionStorage.setItem('jiakawa.adminEntry', '1');
         else sessionStorage.removeItem('jiakawa.adminEntry');

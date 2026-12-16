@@ -110,8 +110,8 @@ body.selecting {
   filter: drop-shadow(0 8px 8px #30221855);
 }
 .character-art { transform-origin: center bottom; }
-.character-usagi { background-image: url('assets/player_usagi.png?v=3'); transform: scale(.969697); }
-.character-jia { background-image: url('assets/player_jia_staff.png'); transform: scale(.951724); }
+.character-usagi { background-image: url('assets/player_usagi.png?v=8'); transform: scale(.969697); }
+.character-jia { background-image: url('assets/player_jia_staff.png?v=2'); transform: scale(.951724); }
 .character-jia-pink { background-image: url('assets/player_jia_pink.png'); transform: scale(.786885); }
 .character-white-bear { background-image: url('assets/player_white_bear.png'); transform: scale(1.066667); }
 .character-card[data-character="white_bear"] { background: linear-gradient(160deg, #becdd6, #8896a5 55%, #edf0e9); }

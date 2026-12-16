@@ -87,14 +87,15 @@ const SPRITES = {
   enemyThird: {
     src: 'assets/enemy_white.png',
     frameWidth: 96, frameHeight: 96,
-    scale: 1,
+    scale: 1.1,
+    walkFootY: [92, 92, 92, 93],
     animations: {
       walk: { row: 0, frames: 4, fps: 8, loop: true },
       hit: { row: 1, frames: 2, fps: 10, loop: false },
     },
   },
   player: {
-    src: 'assets/player_jia_staff.png',
+    src: 'assets/player_jia_staff.png?v=2',
     frameWidth: 128, frameHeight: 128,
     scale: 1,                   // 화면에 그릴 배율
     animations: {
@@ -107,7 +108,8 @@ const SPRITES = {
   enemyYellow: {
     src: 'assets/enemy_yellow.png',
     frameWidth: 96, frameHeight: 96,
-    scale: 1,
+    scale: 1.1,
+    walkFootY: [89, 89, 89, 89],
     animations: {
       walk: { row: 0, frames: 4, fps: 8,  loop: true },
       hit:  { row: 1, frames: 2, fps: 10, loop: false },
@@ -116,7 +118,8 @@ const SPRITES = {
   enemyBlue: {
     src: 'assets/enemy_blue.png',
     frameWidth: 96, frameHeight: 96,
-    scale: 1,
+    scale: 1.2,
+    walkFootY: [88, 88, 88, 88],
     animations: {
       walk: { row: 0, frames: 4, fps: 8,  loop: true },
       hit:  { row: 1, frames: 2, fps: 10, loop: false },
@@ -134,8 +137,8 @@ applyDifficulty();
 function applyCharacter() {
   // 대기 프레임의 귀 끝~발 높이 기준. 무기는 높이에 포함하지 않는다.
   const characters = {
-    usagi: { src: 'assets/player_usagi.png?v=3', bodyHeight: 99, footY: 116 },
-    jia: { src: 'assets/player_jia_staff.png', bodyHeight: 116, footY: 122, visualBoost: 1.15 },
+    usagi: { src: 'assets/player_usagi.png?v=8', bodyHeight: 99, footY: 116 },
+    jia: { src: 'assets/player_jia_staff.png?v=2', bodyHeight: 116, footY: 122, visualBoost: 1.15 },
     jia_pink: { src: 'assets/player_jia_pink.png', bodyHeight: 122, footY: 124 },
     white_bear: { src: 'assets/player_white_bear.png', bodyHeight: 90, footY: 125 },
   };
@@ -209,12 +212,15 @@ function drawActor(anim, x, y, facing, drawShape) {
     const a = anim.def();
     const dw = cfg.frameWidth * cfg.scale;
     const dh = cfg.frameHeight * cfg.scale;
+    // 적의 아래쪽 투명 여백을 제외해 실제 발이 groundY에 닿도록 한다.
+    const footY = cfg.walkFootY ? cfg.walkFootY[anim.name === 'walk' ? anim.frame() : 0] : null;
+    const groundOffset = footY === null ? (cfg.groundOffset || 0) : (cfg.frameHeight - footY) * cfg.scale;
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(
       sheet.img,
       anim.frame() * cfg.frameWidth, a.row * cfg.frameHeight,
       cfg.frameWidth, cfg.frameHeight,
-      -dw / 2, -dh + (cfg.groundOffset || 0), dw, dh // 캐릭터별 발 위치 보정
+      -dw / 2, -dh + groundOffset, dw, dh // 캐릭터별 발 위치 보정
     );
   } else if (!sheet.loading) {
     drawShape(ctx, anim);
