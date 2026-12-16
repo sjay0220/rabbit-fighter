@@ -54,6 +54,9 @@ body.selecting {
   flex-shrink: 0;
   transform-origin: center;
 }
+#settings-reset {
+  margin-left: auto;
+}
 .selection-eyebrow { margin: 0 0 12px; color: #dac08b; font-size: 12px; letter-spacing: 5px; }
 .difficulty-selector {
   border: 0;
@@ -118,13 +121,20 @@ body.selecting {
 .character-card[aria-pressed="true"] { border-color: #ffe6a0; box-shadow: 0 0 0 3px #e6c77b44, 0 10px 32px #0005; transform: translateY(-6px); }
 .character-card[aria-pressed="true"] .character-check { opacity: 1; }
 .character-card:focus-visible { outline: 3px solid #ffe6a0; outline-offset: 5px; }
-#character-start { margin-top: 32px; padding: 15px 38px; border: 1px solid #fff1ce; border-radius: 30px; background: #f4ecd9; color: #463d31; font: bold 16px 'Malgun Gothic', sans-serif; cursor: pointer; }
-#character-start span { margin-left: 16px; }
+.selection-actions { display: flex; gap: clamp(6px, 1.5vw, 16px); margin-top: 32px; width: 100%; max-width: 900px; }
+#character-start, #leaderboard-open, #settings-reset { flex: 0 1 190px; min-width: 0; box-sizing: border-box; padding: 15px clamp(4px, 1vw, 12px); border: 1px solid #fff1ce; border-radius: 30px; background: #f4ecd9; color: #463d31; font: bold clamp(10px, 3vw, 16px) 'Malgun Gothic', sans-serif; white-space: nowrap; cursor: pointer; }
+#character-start span { margin-left: clamp(2px, 1vw, 12px); }
 #character-start:disabled { opacity: .4; cursor: default; }
-.nickname-label { font-size: 13px; color: #e9ddc4; margin-bottom: 14px; }
+.nickname-label { display: block; font-size: 13px; color: #51455c; margin-bottom: 14px; }
 #nickname { margin-left: 8px; width: 170px; max-width: 50vw; padding: 8px 10px; border: 1px solid #d1bfa3; border-radius: 10px; font: 16px 'Malgun Gothic', sans-serif; }
-#leaderboard-open { margin-top: 12px; background: transparent; border: 0; color: #ffe4ad; font: bold 15px 'Malgun Gothic', sans-serif; cursor: pointer; }
 #score-submit-status { position: absolute; bottom: 6px; left: 12px; right: 12px; margin: 0; pointer-events: none; color: white; text-shadow: 0 1px 3px black, 0 0 4px black; font: 12px 'Malgun Gothic', sans-serif; }
+#game-over-actions { position: absolute; top: 74%; left: 0; right: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 0 8px; }
+#game-over-actions button { padding: clamp(5px, 1.5vw, 11px) clamp(10px, 2vw, 22px); border: 1px solid #f0d7a3; border-radius: 20px; background: #fff3d6; color: #51455c; font: bold clamp(11px, 2vw, 16px) 'Malgun Gothic', sans-serif; cursor: pointer; }
+#game-over-actions button:disabled { opacity: .65; cursor: default; }
+#score-dialog { width: min(340px, calc(100vw - 48px)); max-height: calc(100dvh - 40px); padding: 24px; border: 1px solid #decdab; border-radius: 20px; background: #fff8ed; color: #51455c; font: 14px 'Malgun Gothic', sans-serif; }
+#score-dialog::backdrop { background: #171c25bd; }
+#score-dialog h2 { margin-top: 0; font-size: 20px; }
+#score-dialog button { padding: 9px 16px; border: 1px solid #d9c9df; border-radius: 12px; background: #f1e8f6; color: #51455c; cursor: pointer; }
 #leaderboard-dialog { width: min(440px, calc(100vw - 48px)); max-height: calc(100dvh - 40px); padding: 16px; border: 1px solid #decdab; border-radius: 20px; background: #fff8ed; color: #51455c; font-family: 'Malgun Gothic', sans-serif; }
 #leaderboard-dialog::backdrop { background: #171c25bd; }
 #leaderboard-title { margin: 0 0 10px; text-align: center; font-size: 22px; }

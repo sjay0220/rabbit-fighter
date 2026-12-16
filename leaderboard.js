@@ -19,9 +19,16 @@
   const submitStatus = document.getElementById('score-submit-status');
   const list = document.getElementById('leaderboard-list');
   const retry = document.getElementById('score-retry');
+  const scoreDialog = document.getElementById('score-dialog');
+  const scoreSave = document.getElementById('score-save');
+  const overActions = document.getElementById('game-over-actions');
+  const restart = document.getElementById('game-restart');
+  let offeredRecord = null;
   const adminDialog = document.getElementById('admin-dialog');
   const adminError = document.getElementById('admin-error');
   let admin = null;
+  let adminEntryAllowed = false;
+  try { adminEntryAllowed = sessionStorage.getItem('jiakawa.adminEntry') === '1'; } catch (_) {}
   let loginAttempt = 0;
   let connection;
   let selectedDifficulty = 'normal';
@@ -37,7 +44,15 @@
     try { localStorage.setItem('jiakawa.nickname', playerName); } catch (_) {}
   }
   nickname.addEventListener('change', saveNickname);
-  window.addEventListener('game-preparing', saveNickname);
+  function resetOffer() {
+    offeredRecord = null;
+    overActions.hidden = true;
+    scoreSave.hidden = true;
+    if (scoreDialog.open) scoreDialog.close();
+  }
+  window.addEventListener('game-preparing', resetOffer);
+  window.addEventListener('game-started', resetOffer);
+  window.addEventListener('character-selection-opened', resetOffer);
 
   async function connect() {
     if (!connection) {
@@ -120,10 +135,11 @@
   function showAdminState() {
     document.getElementById('admin-status').hidden = !admin;
     document.getElementById('admin-logout').hidden = !admin;
-    document.getElementById('admin-login-open').hidden = !!admin;
+    document.getElementById('admin-login-open').hidden = !!admin || !adminEntryAllowed;
   }
 
   function openAdminLogin() {
+    if (!adminEntryAllowed) return;
     adminError.textContent = '';
     document.getElementById('admin-password').value = '';
     adminDialog.showModal();
@@ -191,7 +207,16 @@
   });
   document.getElementById('admin-login-close').addEventListener('click', () => adminDialog.close());
   document.getElementById('admin-login-open').addEventListener('click', openAdminLogin);
-  window.addEventListener('admin-access-requested', openAdminLogin);
+  window.addEventListener('admin-access-requested', () => {
+    adminEntryAllowed = true;
+    showAdminState();
+    openAdminLogin();
+  });
+  window.addEventListener('admin-entry-cleared', () => {
+    adminEntryAllowed = false;
+    showAdminState();
+  });
+  showAdminState();
   document.getElementById('admin-logout').addEventListener('click', async () => {
     const session = admin;
     admin = null;
@@ -223,9 +248,14 @@
       if (pending.get(difficulty) === record) pending.delete(difficulty);
       saved = true;
       submitStatus.textContent = '개인 최고 기록을 점수판에 반영했어요';
+      if (offeredRecord === record) {
+        scoreSave.textContent = '기록을 남겼어요!';
+        scoreSave.disabled = true;
+      }
     } catch (_) {
-      submitStatus.textContent = '기록 등록 실패 · 설정 → 전체 점수판에서 다시 등록할 수 있어요';
+      submitStatus.textContent = '기록 등록 실패 · 설정 → 토벌 랭킹에서 다시 등록할 수 있어요';
       retry.hidden = false;
+      if (offeredRecord === record) scoreSave.disabled = false;
     } finally {
       submitting = false;
       retry.hidden = !pending.size;
@@ -234,18 +264,42 @@
   }
 
   window.addEventListener('game-finished', event => {
-    const { score, difficulty, character } = event.detail;
-    if (!playerName) {
-      submitStatus.textContent = '닉네임을 입력하면 다음 게임부터 점수판에 등록돼요';
-      return;
-    }
+    const { score, difficulty, character, newBest } = event.detail;
+    resetOffer();
+    submitStatus.textContent = '';
+    overActions.hidden = false;
+    restart.disabled = true;
+    setTimeout(() => { restart.disabled = false; }, 500);
+    if (!newBest) return;
     if (!Number.isSafeInteger(score) || score < 1 || score > 10000000 || !characters[character]) return;
     if (difficulty !== 'easy' && difficulty !== 'normal') return;
-    const previous = pending.get(difficulty);
-    if (!previous || previous.score < score) {
-      pending.set(difficulty, { nickname: playerName, score, difficulty, character });
-    }
+    offeredRecord = { score, difficulty, character };
+    scoreSave.textContent = '점수판에 기록 남기기';
+    scoreSave.disabled = false;
+    scoreSave.hidden = false;
+  });
+  scoreSave.addEventListener('click', () => {
+    if (!offeredRecord || scoreSave.disabled) return;
+    document.getElementById('score-summary').textContent =
+      (offeredRecord.difficulty === 'easy' ? '쉬움' : '보통') + ' · ' + offeredRecord.score.toLocaleString() + '점';
+    scoreDialog.showModal();
+    nickname.focus();
+  });
+  document.getElementById('score-cancel').addEventListener('click', () => scoreDialog.close());
+  document.getElementById('score-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!offeredRecord || scoreSave.disabled) return;
+    saveNickname();
+    if (!playerName) { nickname.focus(); return; }
+    offeredRecord.nickname = playerName;
+    const previous = pending.get(offeredRecord.difficulty);
+    if (!previous || previous.score <= offeredRecord.score) pending.set(offeredRecord.difficulty, offeredRecord);
+    scoreSave.disabled = true;
+    scoreDialog.close();
     submitScore();
+  });
+  restart.addEventListener('click', () => {
+    window.dispatchEvent(new Event('game-restart-requested'));
   });
   document.getElementById('leaderboard-open').addEventListener('click', () => {
     selectedDifficulty = document.querySelector('input[name="difficulty"]:checked').value;

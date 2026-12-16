@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>지아카와의 토벌전</title>
-  <link rel="stylesheet" href="style.css?v=20261216-9">
+  <link rel="stylesheet" href="style.css?v=20261216-11">
 </head>
 <body class="locked">
   <main id="password-screen" aria-labelledby="password-title">
@@ -35,9 +35,6 @@
   <main id="character-screen" aria-labelledby="character-title" hidden>
     <div class="selection-content">
     <p class="selection-eyebrow">지아카와의 토벌전</p>
-    <label class="nickname-label">점수판 닉네임
-      <input id="nickname" maxlength="12" placeholder="닉네임 (선택, 최대 12자)" autocomplete="nickname">
-    </label>
     <fieldset class="difficulty-selector">
       <legend>난이도 선택</legend>
       <label><input type="radio" name="difficulty" value="easy"> 쉬움</label>
@@ -71,18 +68,38 @@
         <span class="character-check" aria-hidden="true">✓</span>
       </button>
     </div>
-    <button type="button" id="character-start" disabled>토벌하러 가기 <span aria-hidden="true">→</span></button>
-    <button type="button" id="leaderboard-open">전체 점수판</button>
+    <div class="selection-actions">
+      <button type="button" id="character-start" disabled>토벌하러 가기 <span aria-hidden="true">→</span></button>
+      <button type="button" id="leaderboard-open">토벌 랭킹</button>
+      <button type="button" id="settings-reset">초기화</button>
+    </div>
     <p id="game-load-error" role="alert"></p>
     </div>
   </main>
   <div id="game-container" hidden>
     <button type="button" id="back-to-characters" hidden>설정</button>
     <canvas id="game" width="900" height="420" hidden></canvas>
+    <div id="game-over-actions" hidden>
+      <button type="button" id="score-save" hidden>점수판에 기록 남기기</button>
+      <button type="button" id="game-restart">다시 하기</button>
+    </div>
     <p id="score-submit-status" role="status"></p>
   </div>
+  <dialog id="score-dialog" aria-labelledby="score-title">
+    <h2 id="score-title">최고 기록을 남길까요?</h2>
+    <p id="score-summary"></p>
+    <form id="score-form">
+      <label class="nickname-label">점수판 닉네임
+        <input id="nickname" maxlength="12" placeholder="최대 12자" autocomplete="nickname" required>
+      </label>
+      <div class="leaderboard-actions">
+        <button type="submit" id="score-confirm">등록하기</button>
+        <button type="button" id="score-cancel">취소</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="leaderboard-dialog" aria-labelledby="leaderboard-title">
-    <h2 id="leaderboard-title">전체 점수판</h2>
+    <h2 id="leaderboard-title">토벌 랭킹</h2>
     <div class="leaderboard-tabs" role="group" aria-label="점수판 난이도">
       <button type="button" data-ranking="easy" aria-pressed="false">쉬움</button>
       <button type="button" data-ranking="normal" aria-pressed="true">보통</button>
@@ -93,7 +110,7 @@
     <div class="leaderboard-actions">
       <button type="button" id="leaderboard-refresh">새로고침</button>
       <button type="button" id="score-retry" hidden>기록 다시 등록</button>
-      <button type="button" id="admin-login-open">관리자 로그인</button>
+      <button type="button" id="admin-login-open" hidden>관리자 로그인</button>
       <button type="button" id="admin-logout" hidden>관리자 로그아웃</button>
       <button type="button" id="leaderboard-close">닫기</button>
     </div>
@@ -111,7 +128,7 @@
       </div>
     </form>
   </dialog>
-  <script src="leaderboard.js?v=20261216-9"></script>
-  <script src="auth.js?v=20261216-9"></script>
+  <script src="leaderboard.js?v=20261216-11"></script>
+  <script src="auth.js?v=20261216-11"></script>
 </body>
 </html>

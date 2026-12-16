@@ -498,17 +498,25 @@ class Spawner {
 }
 
 /* ---------- 게임 본체 ---------- */
+const bestByDifficulty = {};
+function bestDifficulty() {
+  return canvas.dataset.difficulty === 'easy' ? 'easy' : 'normal';
+}
 function loadBest() {
+  const difficulty = bestDifficulty();
+  let stored = 0;
   try {
-    return Number(localStorage.getItem(CONFIG.storageKey)) || 0;
-  } catch (e) {
-    return 0;                                 // 접근 불가 환경에서도 동작
-  }
+    const value = Number(localStorage.getItem(CONFIG.storageKey + '.' + difficulty));
+    if (Number.isSafeInteger(value) && value >= 0) stored = value;
+  } catch (_) {}
+  return Math.max(stored, bestByDifficulty[difficulty] || 0);
 }
 
 function saveBest(value) {
+  const difficulty = bestDifficulty();
+  bestByDifficulty[difficulty] = value;
   try {
-    localStorage.setItem(CONFIG.storageKey, String(value));
+    localStorage.setItem(CONFIG.storageKey + '.' + difficulty, String(value));
   } catch (e) {
     /* 저장 실패는 무시 */
   }
@@ -524,6 +532,7 @@ class Game {
 
   // 새 판 준비 (state는 호출하는 쪽에서 정함)
   reset() {
+    this.best = loadBest();
     this.player = new Player();
     this.enemies = [];
     this.spawner = new Spawner();
@@ -542,6 +551,7 @@ class Game {
   start() {
     this.reset();
     this.state = 'playing';
+    window.dispatchEvent(new Event('game-started'));
     bgm.currentTime = 0;
     bgm.play().catch(() => {});               // 사용자 입력 직후라 재생이 허용됨
   }
@@ -555,7 +565,7 @@ class Game {
   }
 
   onMouse(dir) {
-    if (this.state === 'over') return this.tryRestart();
+    if (this.state === 'over') return;
     this.attackInput(dir);
   }
 
@@ -669,6 +679,7 @@ class Game {
       score: this.score,
       difficulty: canvas.dataset.difficulty === 'easy' ? 'easy' : 'normal',
       character: canvas.dataset.player,
+      newBest: this.newBest,
     } }));
   }
 
@@ -837,12 +848,6 @@ class Game {
       txt('NEW BEST!', W / 2, 286);
     }
 
-    if (this.overTimer >= CONFIG.ui.restartLockSec &&
-        Math.floor(Date.now() / 500) % 2 === 0) {
-      ctx.fillStyle = '#ffe066';
-      ctx.font = 'bold 20px "Malgun Gothic", Arial, sans-serif';
-      txt('다시 토벌하러 갈까? (클릭/스페이스)', W / 2, 350);
-    }
     ctx.restore();
   }
 
@@ -1084,6 +1089,9 @@ function dimScreen(alpha) {
 /* ---------- 시작 ---------- */
 const game = new Game();
 loadSprites();
+window.addEventListener('game-restart-requested', () => {
+  if (game.state === 'over') game.tryRestart();
+});
 window.addEventListener('character-selection-opened', () => {
   game.state = 'title';
   bgm.pause();
@@ -1118,6 +1126,7 @@ const DIR_OF_KEY = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
 
 window.addEventListener('keydown', e => {
   if (canvas.hidden) return;
+  if (document.querySelector('dialog[open]') || e.target.closest('input, button')) return;
   if (DIR_OF_KEY[e.code] !== undefined) keysHeld[DIR_OF_KEY[e.code]] = true;
   if (e.repeat) return;                       // 키를 누르고 있어도 연속 공격 방지
   switch (e.code) {

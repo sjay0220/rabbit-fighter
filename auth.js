@@ -96,6 +96,17 @@
     document.querySelector('[data-character][aria-pressed="true"]').focus();
   });
 
+  document.getElementById('settings-reset').addEventListener('click', () => {
+    if (!window.confirm('이 브라우저의 BEST 점수와 비밀번호 인증 기록을 초기화할까요? 토벌 랭킹에 등록한 기록은 유지됩니다.')) return;
+    const keys = [storageKey, 'jiakawa.adminEntry', 'usagiTobeolJeon.best',
+      'usagiTobeolJeon.best.easy', 'usagiTobeolJeon.best.normal'];
+    for (const key of keys) {
+      try { localStorage.removeItem(key); } catch (_) {}
+      try { sessionStorage.removeItem(key); } catch (_) {}
+    }
+    window.location.reload();
+  });
+
   function render() {
     slots.forEach((slot, i) => { slot.textContent = digits[i] ?? '_'; });
   }
@@ -108,12 +119,17 @@
     if (digits.length !== 4) return;
     if (digits === '1021' || digits === '0603' || digits === '0602') {
       const adminRequested = digits === '0602';
+      try {
+        if (adminRequested) sessionStorage.setItem('jiakawa.adminEntry', '1');
+        else sessionStorage.removeItem('jiakawa.adminEntry');
+      } catch (_) {}
       try { localStorage.setItem(storageKey, 'verified'); } catch (_) {
         // 영구 저장이 제한되면 현재 탭 세션에 저장한다.
         try { sessionStorage.setItem(storageKey, 'verified'); } catch (_) {}
       }
       enterGame();
       if (adminRequested) window.dispatchEvent(new Event('admin-access-requested'));
+      else window.dispatchEvent(new Event('admin-entry-cleared'));
     } else {
       error.textContent = '비밀번호가 틀렸습니다';
     }
