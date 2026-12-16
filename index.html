@@ -34,6 +34,11 @@
   </main>
   <main id="character-screen" aria-labelledby="character-title" hidden>
     <p class="selection-eyebrow">우사기 토벌전</p>
+    <fieldset class="difficulty-selector">
+      <legend>난이도 선택</legend>
+      <label><input type="radio" name="difficulty" value="easy"> 쉬움</label>
+      <label><input type="radio" name="difficulty" value="normal" checked> 보통</label>
+    </fieldset>
     <h1 id="character-title">함께 토벌하러 갈 친구는?</h1>
     <p class="selection-description">캐릭터를 선택해 주세요</p>
     <div class="character-list" role="group" aria-label="캐릭터 선택">
@@ -53,7 +58,7 @@
     <button type="button" id="character-start" disabled>토벌하러 가기 <span aria-hidden="true">→</span></button>
   </main>
   <div id="game-container">
-    <button type="button" id="back-to-characters" hidden>캐릭터 선택하기</button>
+    <button type="button" id="back-to-characters" hidden>설정</button>
     <canvas id="game" width="900" height="420" hidden></canvas>
   </div>
   <script src="auth.js"></script>

@@ -33,6 +33,7 @@
   document.getElementById('character-start').addEventListener('click', () => {
     if (!selectedCharacter) return;
     document.getElementById('game').dataset.player = selectedCharacter;
+    document.getElementById('game').dataset.difficulty = document.querySelector('input[name="difficulty"]:checked').value;
     document.getElementById('character-screen').hidden = true;
     document.body.classList.remove('selecting');
     document.getElementById('game').hidden = false;

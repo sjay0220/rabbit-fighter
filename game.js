@@ -125,6 +125,12 @@ const SPRITES = {
 };
 
 const canvas = document.getElementById('game');
+function applyDifficulty() {
+  const easy = canvas.dataset.difficulty === 'easy';
+  CONFIG.combat.missStunSec = easy ? 0.2 : 0.4;
+  CONFIG.combat.attackRange = easy ? 169 : 130;
+}
+applyDifficulty();
 if (canvas.dataset.player === 'usagi') SPRITES.player.src = 'assets/player_temp.png';
 const ctx = canvas.getContext('2d');
 canvas.width = CONFIG.width;
@@ -1054,6 +1060,7 @@ window.addEventListener('character-selection-opened', () => {
   keysHeld[-1] = keysHeld[1] = false;
 });
 window.addEventListener('character-selected', () => {
+  applyDifficulty();
   SPRITES.player.src = canvas.dataset.player === 'usagi' ? 'assets/player_temp.png' : 'assets/player.png';
   loadSprites();
   game.reset();

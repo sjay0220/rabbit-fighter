@@ -42,6 +42,23 @@ body.selecting {
   justify-content: center;
 }
 .selection-eyebrow { margin: 0 0 12px; color: #dac08b; font-size: 12px; letter-spacing: 5px; }
+.difficulty-selector {
+  border: 0;
+  padding: 0;
+  margin: 4px 0 28px;
+}
+.difficulty-selector legend { width: 100%; margin-bottom: 14px; font-size: 18px; font-weight: bold; }
+.difficulty-selector label {
+  display: inline-block;
+  min-width: 80px;
+  margin: 0 5px;
+  padding: 10px 14px;
+  border: 1px solid #a3947d;
+  border-radius: 20px;
+  cursor: pointer;
+}
+.difficulty-selector label:has(input:checked) { color: #463d31; background: #f4ecd9; border-color: #ffe6a0; }
+.difficulty-selector input { accent-color: #856539; }
 #character-title { font-size: clamp(20px, 4vw, 30px); margin: 0; }
 .selection-description { color: #bdb7ae; font-size: 14px; margin: 12px 0 26px; }
 .character-list { display: flex; gap: clamp(14px, 4vw, 32px); }
