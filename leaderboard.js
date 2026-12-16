@@ -84,10 +84,17 @@
   }
 
   function errorMessage(error) {
-    if (error.code === 'auth/operation-not-allowed' || error.code === 'auth/configuration-not-found') {
-      return '점수판 연결을 준비 중입니다. 잠시 후 다시 시도해 주세요.';
+    if (error.code === 'auth/admin-restricted-operation') {
+      return 'Firebase에서 사용자 계정 생성이 차단되어 있습니다. Authentication 설정에서 사용자 계정 생성을 허용해 주세요. (auth/admin-restricted-operation)';
     }
-    return '점수판에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    if (error.code === 'auth/operation-not-allowed' || error.code === 'auth/configuration-not-found') {
+      return 'Firebase Authentication에서 익명 로그인을 활성화해 주세요. (' + error.code + ')';
+    }
+    if (error.code === 'permission-denied') {
+      return 'DB 접근이 거부됐습니다. Firestore 보안 규칙이 게시됐는지 확인해 주세요. (permission-denied)';
+    }
+    return '점수판에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.' +
+      (error.code ? ' (' + error.code + ')' : '');
   }
 
   async function loadRanking() {
@@ -252,8 +259,8 @@
         scoreSave.textContent = '기록을 남겼어요!';
         scoreSave.disabled = true;
       }
-    } catch (_) {
-      submitStatus.textContent = '기록 등록 실패 · 설정 → 토벌 랭킹에서 다시 등록할 수 있어요';
+    } catch (error) {
+      submitStatus.textContent = '기록 등록 실패 · ' + errorMessage(error);
       retry.hidden = false;
       if (offeredRecord === record) scoreSave.disabled = false;
     } finally {
