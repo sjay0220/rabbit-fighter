@@ -1,0 +1,107 @@
+'use strict';
+
+(() => {
+  const storageKey = 'usagiTobeolJeon.auth.v1';
+  const screen = document.getElementById('password-screen');
+  const slots = document.querySelectorAll('#password-digits span');
+  const error = document.getElementById('password-error');
+  let digits = '';
+  let unlocked = false;
+  let selectedCharacter = null;
+  let gameLoaded = false;
+
+  function enterGame() {
+    if (unlocked) return;
+    unlocked = true;
+    window.removeEventListener('keydown', onKey);
+    screen.remove();
+    document.body.classList.replace('locked', 'selecting');
+    document.getElementById('character-screen').hidden = false;
+    document.querySelector('[data-character]').focus();
+  }
+
+  document.querySelectorAll('[data-character]').forEach(button => {
+    button.addEventListener('click', () => {
+      selectedCharacter = button.dataset.character;
+      document.querySelectorAll('[data-character]').forEach(card => {
+        card.setAttribute('aria-pressed', String(card === button));
+      });
+      document.getElementById('character-start').disabled = false;
+    });
+  });
+
+  document.getElementById('character-start').addEventListener('click', () => {
+    if (!selectedCharacter) return;
+    document.getElementById('game').dataset.player = selectedCharacter;
+    document.getElementById('character-screen').hidden = true;
+    document.body.classList.remove('selecting');
+    document.getElementById('game').hidden = false;
+    document.getElementById('back-to-characters').hidden = false;
+    if (gameLoaded) {
+      window.dispatchEvent(new Event('character-selected'));
+      return;
+    }
+    gameLoaded = true;
+    const script = document.createElement('script');
+    script.src = 'game.js';
+    document.body.appendChild(script);
+  });
+
+  document.getElementById('back-to-characters').addEventListener('click', () => {
+    window.dispatchEvent(new Event('character-selection-opened'));
+    document.getElementById('game').hidden = true;
+    document.getElementById('back-to-characters').hidden = true;
+    document.body.classList.add('selecting');
+    document.getElementById('character-screen').hidden = false;
+    document.querySelector('[data-character][aria-pressed="true"]').focus();
+  });
+
+  function render() {
+    slots.forEach((slot, i) => { slot.textContent = digits[i] ?? '_'; });
+  }
+
+  function addDigit(digit) {
+    if (digits.length === 4) digits = '';
+    error.textContent = '';
+    digits += digit;
+    render();
+    if (digits.length !== 4) return;
+    if (digits === '1021' || digits === '0603') {
+      try { localStorage.setItem(storageKey, 'verified'); } catch (_) {
+        // 영구 저장이 제한되면 현재 탭 세션에 저장한다.
+        try { sessionStorage.setItem(storageKey, 'verified'); } catch (_) {}
+      }
+      enterGame();
+    } else {
+      error.textContent = '비밀번호가 틀렸습니다';
+    }
+  }
+
+  function erase(all = false) {
+    digits = all ? '' : digits.slice(0, -1);
+    error.textContent = '';
+    render();
+  }
+
+  function onKey(event) {
+    if (/^[0-9]$/.test(event.key)) {
+      event.preventDefault();
+      if (!event.repeat) addDigit(event.key);
+    } else if (event.key === 'Backspace' || event.key === 'Escape') {
+      event.preventDefault();
+      erase(event.key === 'Escape');
+    }
+  }
+
+  document.querySelectorAll('[data-digit]').forEach(button => {
+    button.addEventListener('click', () => addDigit(button.dataset.digit));
+  });
+  document.getElementById('password-clear').addEventListener('click', () => erase(true));
+  document.getElementById('password-backspace').addEventListener('click', () => erase());
+  window.addEventListener('keydown', onKey);
+
+  let verified = false;
+  try { verified = localStorage.getItem(storageKey) === 'verified'; } catch (_) {}
+  try { verified ||= sessionStorage.getItem(storageKey) === 'verified'; } catch (_) {}
+  if (verified) enterGame();
+})();

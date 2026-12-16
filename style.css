@@ -4,6 +4,142 @@ html, body {
   background: #0d0f1a;
 }
 
+[hidden] { display: none !important; }
+#game-container {
+  position: relative;
+  width: min(900px, 100vw);
+}
+#game-container:has(#game[hidden]) { display: none; }
+#back-to-characters {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  border: 1px solid #e8d8b5;
+  border-radius: 18px;
+  padding: 10px 16px;
+  background: #fff5e6;
+  color: #655575;
+  font: bold 14px 'Malgun Gothic', sans-serif;
+  cursor: pointer;
+}
+
+body.selecting {
+  overflow: auto;
+  color: #f9f1df;
+  font-family: 'Malgun Gothic', sans-serif;
+  background: radial-gradient(ellipse at 50% 85%, #655238 0, #292b32 50%, #171c25 100%);
+}
+#character-screen {
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 32px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.selection-eyebrow { margin: 0 0 12px; color: #dac08b; font-size: 12px; letter-spacing: 5px; }
+#character-title { font-size: clamp(20px, 4vw, 30px); margin: 0; }
+.selection-description { color: #bdb7ae; font-size: 14px; margin: 12px 0 26px; }
+.character-list { display: flex; gap: clamp(14px, 4vw, 32px); }
+.character-card {
+  position: relative;
+  width: clamp(132px, 30vw, 204px);
+  padding: 16px 0 0;
+  border: 2px solid #a3947d;
+  border-radius: 5px;
+  background: linear-gradient(160deg, #b88673, #71657e 55%, #d4c3a6);
+  color: #423b35;
+  cursor: pointer;
+  transition: transform .18s, box-shadow .18s;
+}
+.character-card:nth-child(2) { background: linear-gradient(160deg, #c4a060, #8c7567 55%, #e5d4b0); }
+.character-number { display: block; color: #fff0cb; font-size: 13px; letter-spacing: 3px; }
+.character-art {
+  display: block;
+  width: 128px;
+  height: 128px;
+  margin: 24px auto;
+  background-size: 512px 512px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 8px 8px #30221855);
+}
+.character-usagi { background-image: url('assets/player_temp.png'); }
+.character-jia { background-image: url('assets/player.png'); }
+.character-name { display: block; padding: 17px 5px; background: #f3ebda; font-size: 16px; font-weight: bold; }
+.character-check { position: absolute; right: 10px; top: 10px; color: #fff2bb; opacity: 0; }
+.character-card[aria-pressed="true"] { border-color: #ffe6a0; box-shadow: 0 0 0 3px #e6c77b44, 0 10px 32px #0005; transform: translateY(-6px); }
+.character-card[aria-pressed="true"] .character-check { opacity: 1; }
+.character-card:focus-visible { outline: 3px solid #ffe6a0; outline-offset: 5px; }
+#character-start { margin-top: 32px; padding: 15px 38px; border: 1px solid #fff1ce; border-radius: 30px; background: #f4ecd9; color: #463d31; font: bold 16px 'Malgun Gothic', sans-serif; cursor: pointer; }
+#character-start span { margin-left: 16px; }
+#character-start:disabled { opacity: .4; cursor: default; }
+
+body.locked {
+  background: linear-gradient(145deg, #fff0f3, #f2efff 55%, #e5f6f2);
+  overflow: auto;
+  font-family: 'Malgun Gothic', sans-serif;
+  color: #695975;
+}
+
+#password-screen {
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+}
+
+.password-card {
+  width: min(340px, 100%);
+  padding: 28px 24px;
+  box-sizing: border-box;
+  text-align: center;
+  border: 2px solid #fff;
+  border-radius: 32px;
+  background: rgba(255, 255, 255, .8);
+  box-shadow: 0 16px 50px #a38ab820;
+}
+
+.password-decoration { font-size: 38px; color: #d8a7c3; }
+.password-card h1 { font-size: 22px; margin: 12px 0; }
+.password-hint { font-size: 14px; color: #91839c; }
+#password-digits { display: flex; gap: 12px; justify-content: center; margin-top: 26px; }
+#password-digits span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 58px;
+  border-radius: 14px;
+  background: #f2edf9;
+  font-size: 28px;
+  font-weight: bold;
+}
+#password-error { min-height: 22px; margin: 12px 0; color: #d8445c; font-size: 14px; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.keypad button {
+  min-height: 58px;
+  border: 0;
+  border-radius: 18px;
+  background: #eee7fa;
+  color: #695975;
+  font: inherit;
+  font-size: 25px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.keypad button:nth-child(3n + 2) { background: #fbe6ec; }
+.keypad button:nth-child(3n) { background: #e3f3ed; }
+.keypad button:hover { filter: brightness(.97); }
+.keypad button:active { transform: scale(.95); }
+.keypad button:focus-visible { outline: 3px solid #a58ac7; outline-offset: 3px; }
+.keypad .keypad-action { font-size: 14px; }
+
 body {
   display: flex;
   align-items: center;

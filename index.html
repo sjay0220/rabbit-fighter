@@ -6,8 +6,56 @@
   <title>우사기 토벌전</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <canvas id="game" width="900" height="420"></canvas>
-  <script src="game.js"></script>
+<body class="locked">
+  <main id="password-screen" aria-labelledby="password-title">
+    <section class="password-card">
+      <span class="password-decoration" aria-hidden="true">✿</span>
+      <h1 id="password-title">우리만의 비밀 번호</h1>
+      <p class="password-hint">숫자 네 자리를 눌러 주세요</p>
+      <div id="password-digits" aria-label="입력한 번호" aria-live="polite">
+        <span>_</span><span>_</span><span>_</span><span>_</span>
+      </div>
+      <p id="password-error" role="alert"></p>
+      <div class="keypad" aria-label="숫자 키패드">
+        <button type="button" data-digit="1">1</button>
+        <button type="button" data-digit="2">2</button>
+        <button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button>
+        <button type="button" data-digit="5">5</button>
+        <button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button>
+        <button type="button" data-digit="8">8</button>
+        <button type="button" data-digit="9">9</button>
+        <button type="button" id="password-clear" class="keypad-action">지우기</button>
+        <button type="button" data-digit="0">0</button>
+        <button type="button" id="password-backspace" class="keypad-action" aria-label="한 자리 지우기">⌫</button>
+      </div>
+    </section>
+  </main>
+  <main id="character-screen" aria-labelledby="character-title" hidden>
+    <p class="selection-eyebrow">우사기 토벌전</p>
+    <h1 id="character-title">함께 토벌하러 갈 친구는?</h1>
+    <p class="selection-description">캐릭터를 선택해 주세요</p>
+    <div class="character-list" role="group" aria-label="캐릭터 선택">
+      <button type="button" class="character-card" data-character="usagi" aria-pressed="false">
+        <span class="character-number">01</span>
+        <span class="character-art character-usagi" role="img" aria-label="우사기"></span>
+        <span class="character-name">우사기</span>
+        <span class="character-check" aria-hidden="true">✓</span>
+      </button>
+      <button type="button" class="character-card" data-character="jia" aria-pressed="false">
+        <span class="character-number">02</span>
+        <span class="character-art character-jia" role="img" aria-label="지아의 우사기"></span>
+        <span class="character-name">지아의 우사기</span>
+        <span class="character-check" aria-hidden="true">✓</span>
+      </button>
+    </div>
+    <button type="button" id="character-start" disabled>토벌하러 가기 <span aria-hidden="true">→</span></button>
+  </main>
+  <div id="game-container">
+    <button type="button" id="back-to-characters" hidden>캐릭터 선택하기</button>
+    <canvas id="game" width="900" height="420" hidden></canvas>
+  </div>
+  <script src="auth.js"></script>
 </body>
 </html>

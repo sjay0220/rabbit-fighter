@@ -49,10 +49,12 @@ const CONFIG = {
     speedPerSec: 1,             // 생존 1초당 속도 증가
     speedBonusMax: 200,         // 속도 증가 한계
     speedSpread: 0.12,          // 개체별 랜덤 편차(±12%)
-    blueChance: 0.5,            // 스폰 시 파랑 적이 나올 확률
+    thirdChance: 1 / 3,         // 세 번째 적 출현 확률
+    blueChance: 0.5,            // 세 번째 적이 아닐 때 파랑 적을 선택할 확률
     kinds: {
       yellow: { speedMul: 1.0, score: 1 },
       blue:   { speedMul: 1.2, score: 1 },   // 파랑: 조금 더 빠름 (점수는 콤보 규칙으로 계산되므로 1)
+      enemy_3: { speedMul: 1.0, score: 1 },
     },
   },
 
@@ -82,6 +84,15 @@ const CONFIG = {
  * - 파일이 없거나 로드 실패 시 임시 도형으로 자동 대체됩니다.
  * ========================================================= */
 const SPRITES = {
+  enemyThird: {
+    src: 'assets/enemy_3.png',
+    frameWidth: 96, frameHeight: 96,
+    scale: 1,
+    animations: {
+      walk: { row: 0, frames: 4, fps: 8, loop: true },
+      hit: { row: 1, frames: 2, fps: 10, loop: false },
+    },
+  },
   player: {
     src: 'assets/player.png',
     frameWidth: 128, frameHeight: 128,
@@ -114,6 +125,7 @@ const SPRITES = {
 };
 
 const canvas = document.getElementById('game');
+if (canvas.dataset.player === 'usagi') SPRITES.player.src = 'assets/player_temp.png';
 const ctx = canvas.getContext('2d');
 canvas.width = CONFIG.width;
 canvas.height = CONFIG.height;
@@ -319,11 +331,11 @@ class Enemy {
     this.x = spawnX(side);
     this.y = CONFIG.groundY;
     this.speed = speed;
-    this.kind = kind;                         // yellow | blue
+    this.kind = kind;                         // yellow | blue | enemy_3
     this.score = CONFIG.enemy.kinds[kind].score;  // 처치 시 점수
     this.state = 'walk';                      // walk | hit
     this.life = 0;                            // hit 이후 경과 시간
-    this.anim = new Anim('enemy' + (kind === 'blue' ? 'Blue' : 'Yellow'));
+    this.anim = new Anim(kind === 'enemy_3' ? 'enemyThird' : 'enemy' + (kind === 'blue' ? 'Blue' : 'Yellow'));
   }
 
   hit() {
@@ -427,7 +439,10 @@ class Spawner {
 
     const base = baseEnemySpeed(levelOf(game.score), game.elapsed);
     const kinds = CONFIG.enemy.kinds;
-    const pickKind = () => (Math.random() < CONFIG.enemy.blueChance ? 'blue' : 'yellow');
+    const pickKind = () => {
+      if (Math.random() < CONFIG.enemy.thirdChance) return 'enemy_3';
+      return Math.random() < CONFIG.enemy.blueChance ? 'blue' : 'yellow';
+    };
     const kindSpeed = (k, b) => b * kinds[k].speedMul;
     let spawned = false;
 
@@ -748,7 +763,7 @@ class Game {
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(255,255,255,0.7)';
     ctx.font = '16px "Malgun Gothic", Arial, sans-serif';
-    txt('BEST ' + this.best, W - 20, 28);
+    txt('BEST ' + this.best, W - 20, 76);
     ctx.restore();
   }
 
@@ -1032,6 +1047,17 @@ function dimScreen(alpha) {
 /* ---------- 시작 ---------- */
 const game = new Game();
 loadSprites();
+window.addEventListener('character-selection-opened', () => {
+  game.state = 'title';
+  bgm.pause();
+  keysHeld[-1] = keysHeld[1] = false;
+});
+window.addEventListener('character-selected', () => {
+  SPRITES.player.src = canvas.dataset.player === 'usagi' ? 'assets/player_temp.png' : 'assets/player.png';
+  loadSprites();
+  game.reset();
+  game.state = 'title';
+});
 
 // 우클릭 컨텍스트 메뉴 차단
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -1053,6 +1079,7 @@ canvas.addEventListener('pointerdown', e => {
 const DIR_OF_KEY = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
 
 window.addEventListener('keydown', e => {
+  if (canvas.hidden) return;
   if (DIR_OF_KEY[e.code] !== undefined) keysHeld[DIR_OF_KEY[e.code]] = true;
   if (e.repeat) return;                       // 키를 누르고 있어도 연속 공격 방지
   switch (e.code) {
@@ -1087,6 +1114,10 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min((now - last) / 1000, CONFIG.maxDeltaSec);
   last = now;
+  if (canvas.hidden) {
+    requestAnimationFrame(loop);
+    return;
+  }
   game.update(dt);
   game.render();
   requestAnimationFrame(loop);
