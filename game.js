@@ -132,6 +132,7 @@ function applyDifficulty() {
   const easy = canvas.dataset.difficulty === 'easy';
   CONFIG.combat.missStunSec = easy ? 0.2 : 0.4;
   CONFIG.combat.attackRange = easy ? 169 : 130;
+  CONFIG.enemy.difficultySpeedMul = easy ? 0.9 : 1;
 }
 applyDifficulty();
 function applyCharacter() {
@@ -412,7 +413,7 @@ function levelOf(score) {
 function baseEnemySpeed(level, elapsed) {
   const e = CONFIG.enemy;
   const bonus = Math.min(e.speedBonusMax, (level - 1) * e.speedPerLevel + elapsed * e.speedPerSec);
-  return e.baseSpeed + bonus;
+  return (e.baseSpeed + bonus) * e.difficultySpeedMul;
 }
 
 // 개체별 랜덤 편차 적용
