@@ -2,12 +2,15 @@ html, body {
   margin: 0;
   height: 100%;
   background: #0d0f1a;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 [hidden] { display: none !important; }
 #game-container {
   position: relative;
-  width: min(900px, 100vw);
+  width: min(900px, 100vw, calc(100vh * 900 / 420));
+  width: min(900px, 100vw, calc(100dvh * 900 / 420));
 }
 #back-to-characters {
   position: absolute;
@@ -24,22 +27,32 @@ html, body {
 }
 
 body.selecting {
-  overflow: auto;
+  overflow: hidden;
   display: block;
   color: #f9f1df;
   font-family: 'Malgun Gothic', sans-serif;
   background: radial-gradient(ellipse at 50% 85%, #655238 0, #292b32 50%, #171c25 100%);
 }
 #character-screen {
+  position: fixed;
+  inset: 0;
   width: 100%;
   min-height: 100%;
   box-sizing: border-box;
-  padding: 32px 18px;
+  padding: 12px 18px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+.selection-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  transform-origin: center;
 }
 .selection-eyebrow { margin: 0 0 12px; color: #dac08b; font-size: 12px; letter-spacing: 5px; }
 .difficulty-selector {
@@ -112,12 +125,14 @@ body.selecting {
 body.locked {
   display: block;
   background: linear-gradient(145deg, #fff0f3, #f2efff 55%, #e5f6f2);
-  overflow: auto;
+  overflow: hidden;
   font-family: 'Malgun Gothic', sans-serif;
   color: #695975;
 }
 
 #password-screen {
+  position: fixed;
+  inset: 0;
   width: 100%;
   min-height: 100%;
   display: flex;
@@ -128,6 +143,7 @@ body.locked {
 }
 
 .password-card {
+  flex-shrink: 0;
   width: min(340px, 100%);
   padding: 28px 24px;
   box-sizing: border-box;
@@ -181,7 +197,7 @@ body {
 
 #game {
   /* 화면이 좁은 폰에서도 전체가 보이도록 비율을 유지하며 축소 */
-  width: min(900px, 100vw);
+  width: 100%;
   height: auto;
   aspect-ratio: 900 / 420;
   display: block;

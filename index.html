@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>지이카와의 토벌전</title>
-  <link rel="stylesheet" href="style.css?v=20261216-6">
+  <link rel="stylesheet" href="style.css?v=20261216-7">
 </head>
 <body class="locked">
   <main id="password-screen" aria-labelledby="password-title">
@@ -33,6 +33,7 @@
     </section>
   </main>
   <main id="character-screen" aria-labelledby="character-title" hidden>
+    <div class="selection-content">
     <p class="selection-eyebrow">지이카와의 토벌전</p>
     <fieldset class="difficulty-selector">
       <legend>난이도 선택</legend>
@@ -69,11 +70,12 @@
     </div>
     <button type="button" id="character-start" disabled>토벌하러 가기 <span aria-hidden="true">→</span></button>
     <p id="game-load-error" role="alert"></p>
+    </div>
   </main>
   <div id="game-container" hidden>
     <button type="button" id="back-to-characters" hidden>설정</button>
     <canvas id="game" width="900" height="420" hidden></canvas>
   </div>
-  <script src="auth.js?v=20261216-6"></script>
+  <script src="auth.js?v=20261216-7"></script>
 </body>
 </html>

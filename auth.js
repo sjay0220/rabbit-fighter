@@ -10,6 +10,20 @@
   let unlocked = false;
   let selectedCharacter = null;
   let gameLoaded = false;
+  function fitScreens() {
+    document.querySelectorAll('.selection-content, .password-card').forEach(panel => {
+      const container = panel.parentElement;
+      if (container.hidden || !panel.offsetHeight) return;
+      const style = getComputedStyle(container);
+      const availableHeight = container.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const availableWidth = container.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const scale = Math.min(1, availableHeight / panel.offsetHeight, availableWidth / panel.offsetWidth);
+      panel.style.transform = 'scale(' + Math.max(0, scale) + ')';
+    });
+  }
+  window.addEventListener('resize', fitScreens);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fitScreens);
+  requestAnimationFrame(fitScreens);
   document.querySelectorAll('input[name="difficulty"]').forEach(input => {
     function updateSelection() {
       document.querySelectorAll('input[name="difficulty"]').forEach(radio => {
@@ -27,6 +41,7 @@
     screen.remove();
     document.body.classList.replace('locked', 'selecting');
     document.getElementById('character-screen').hidden = false;
+    fitScreens();
     document.querySelector('[data-character]').focus();
   }
 
@@ -62,6 +77,7 @@
       script.remove();
       document.getElementById('back-to-characters').click();
       document.getElementById('game-load-error').textContent = '게임을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+      fitScreens();
     };
     document.body.appendChild(script);
   });
@@ -73,6 +89,7 @@
     document.getElementById('back-to-characters').hidden = true;
     document.body.classList.add('selecting');
     document.getElementById('character-screen').hidden = false;
+    fitScreens();
     document.querySelector('[data-character][aria-pressed="true"]').focus();
   });
 
