@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>지아카와의 토벌전</title>
-  <link rel="stylesheet" href="style.css?v=20261218-2">
+  <link rel="stylesheet" href="style.css?v=20261218-6">
 </head>
 <body class="locked">
   <main id="password-screen" aria-labelledby="password-title">
@@ -44,7 +44,7 @@
       <label><input type="radio" name="difficulty" value="easy"> 쉬움</label>
       <label><input type="radio" name="difficulty" value="normal" checked> 보통</label>
     </fieldset>
-    <h1 id="character-title">함께 토벌하러 갈 친구는?</h1>
+    <h1 id="character-title">함께 토벌하러 갈 <button type="button" id="hidden-command">친구</button>는?</h1>
     <p class="selection-description">캐릭터를 선택해 주세요</p>
     <div class="character-list" role="group" aria-label="캐릭터 선택">
       <button type="button" class="character-card" data-character="usagi" aria-pressed="false">
@@ -71,6 +71,18 @@
         <span class="character-name">지아의 치이카와</span>
         <span class="character-check" aria-hidden="true">✓</span>
       </button>
+      <button type="button" class="character-card hidden-character" data-character="hidden_easy" data-hidden-difficulty="easy" aria-pressed="false" hidden>
+        <span class="character-number">05</span>
+        <span class="character-art character-taekwondo" role="img" aria-label="태권 지아"></span>
+        <span class="character-name">태권 지아</span>
+        <span class="character-check" aria-hidden="true">✓</span>
+      </button>
+      <button type="button" class="character-card hidden-character" data-character="hidden_normal" data-hidden-difficulty="normal" aria-pressed="false" hidden>
+        <span class="character-number">05</span>
+        <span class="character-art character-doom" role="img" aria-label="닥터둠 성훈"></span>
+        <span class="character-name">닥터둠 성훈</span>
+        <span class="character-check" aria-hidden="true">✓</span>
+      </button>
     </div>
     <div class="selection-actions">
       <button type="button" id="character-start" disabled>토벌하러 가기 <span aria-hidden="true">→</span></button>
@@ -79,6 +91,8 @@
     </div>
     <p id="game-load-error" role="alert"></p>
     </div>
+    <div id="hidden-reveal" aria-hidden="true" hidden><span>✦</span><strong>히든 친구 등장!</strong><span>✧</span></div>
+    <p id="hidden-announcement" class="visually-hidden" role="status"></p>
   </main>
   <div id="game-container" hidden>
     <button type="button" id="back-to-characters" hidden>설정</button>
@@ -133,7 +147,7 @@
       </div>
     </form>
   </dialog>
-  <script src="leaderboard.js?v=20261218-2"></script>
-  <script src="auth.js?v=20261218-2"></script>
+  <script src="leaderboard.js?v=20261218-6"></script>
+  <script src="auth.js?v=20261218-11"></script>
 </body>
 </html>

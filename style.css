@@ -104,6 +104,17 @@ body.selecting {
 #game-load-error { color: #ffb9b9; font-size: 14px; }
 .difficulty-selector input { accent-color: #856539; }
 #character-title { font-size: clamp(20px, 4vw, 30px); margin: 0; }
+#hidden-command {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 .selection-description { color: #bdb7ae; font-size: 14px; margin: 12px 0 26px; }
 .character-list {
   display: grid;
@@ -112,6 +123,9 @@ body.selecting {
   width: min(900px, 100%);
   padding: 10px 6px 16px;
   box-sizing: border-box;
+}
+.character-list:has(.hidden-character:not([hidden])) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .character-card {
   min-width: 0;
@@ -141,8 +155,52 @@ body.selecting {
 .character-jia { background-image: url('assets/player_jia_staff.png?v=2'); transform: scale(.951724); }
 .character-jia-pink { background-image: url('assets/player_jia_pink.png'); transform: scale(.786885); }
 .character-white-bear { background-image: url('assets/player_white_bear.png'); transform: scale(1.066667); }
+.character-doom { background-image: url('assets/player_hidden_masked_boy.png'); transform: scale(.857143); }
+.character-taekwondo { background-image: url('assets/player_hidden_taekwondo.png'); background-size: 400% 500%; transform: scale(.827586); }
 .character-card[data-character="white_bear"] { background: linear-gradient(160deg, #becdd6, #8896a5 55%, #edf0e9); }
 .character-card[data-character="jia_pink"] { background: linear-gradient(160deg, #d694b7, #9a7d9d 55%, #f2d4df); }
+.character-card.hidden-character {
+  border-color: #e8c477;
+  background: linear-gradient(145deg, #85714a, #ad8b44 55%, #f7e3ad);
+  animation: hidden-card-appear .65s ease-out;
+}
+.character-card[data-hidden-difficulty="normal"] {
+  background: linear-gradient(145deg, #7a68a4, #514272 55%, #e4c4f6);
+}
+@keyframes hidden-card-appear {
+  0% { opacity: 0; transform: scale(.65); filter: brightness(2); }
+  65% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+#hidden-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(12px, 4vw, 40px);
+  pointer-events: none;
+  background: radial-gradient(ellipse, #fff1afad, #e0b85c30 38%, transparent 72%);
+  color: #fff4bf;
+  text-shadow: 0 2px 12px #805520, 0 0 28px #ffdc83;
+  animation: hidden-reveal 1.25s ease-out both;
+}
+#hidden-reveal strong { font-size: clamp(20px, 6.5vmin, 68px); white-space: nowrap; }
+#hidden-reveal span { font-size: clamp(20px, 5vmin, 56px); }
+#hidden-reveal span:last-child { align-self: center; transform: translateY(-34px); }
+@keyframes hidden-reveal {
+  0% { opacity: 0; transform: scale(.55); }
+  22% { opacity: 1; transform: scale(1); }
+  65% { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .character-card.hidden-character { animation: none; }
+  #hidden-reveal { animation: hidden-reveal 1.25s both; transform: none; }
+  @keyframes hidden-reveal { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+}
 .character-name { display: flex; align-items: center; justify-content: center; min-height: 3em; padding: 10px 2px; background: #f3ebda; font-size: clamp(10px, 2.5vw, 16px); font-weight: bold; overflow-wrap: anywhere; }
 .character-check { position: absolute; right: 10px; top: 10px; color: #fff2bb; opacity: 0; }
 .character-card[aria-pressed="true"] { border-color: #ffe6a0; box-shadow: 0 0 0 3px #e6c77b44, 0 10px 32px #0005; transform: translateY(-6px); }

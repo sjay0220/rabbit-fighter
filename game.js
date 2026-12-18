@@ -52,9 +52,9 @@ const CONFIG = {
     thirdChance: 1 / 3,         // 세 번째 적 출현 확률
     blueChance: 0.5,            // 세 번째 적이 아닐 때 파랑 적을 선택할 확률
     kinds: {
-      yellow: { speedMul: 1.0, score: 1 },
-      blue:   { speedMul: 1.2, score: 1 },   // 파랑: 조금 더 빠름 (점수는 콤보 규칙으로 계산되므로 1)
-      enemy_3: { speedMul: 1.0, score: 1 },
+      yellow: { speedMul: 1.0, score: 1, sprite: 'enemyYellow' },
+      blue:   { speedMul: 1.2, score: 1, sprite: 'enemyBlue' },   // 파랑: 조금 더 빠름 (점수는 콤보 규칙으로 계산되므로 1)
+      enemy_3: { speedMul: 1.0, score: 1, sprite: 'enemyThird' },
     },
   },
 
@@ -89,6 +89,7 @@ const SPRITES = {
     frameWidth: 96, frameHeight: 96,
     scale: 1.1,
     walkFootY: [92, 92, 92, 93],
+    walkFrontX: 77,
     animations: {
       walk: { row: 0, frames: 4, fps: 8, loop: true },
       hit: { row: 1, frames: 2, fps: 10, loop: false },
@@ -101,6 +102,7 @@ const SPRITES = {
     animations: {
       idle:   { row: 0, frames: 4, fps: 6,  loop: true },
       attack: { row: 1, frames: 4, fps: 20, loop: false },
+      punch:  { row: 2, frames: 4, fps: 20, loop: false },
       miss:   { row: 2, frames: 3, fps: 8,  loop: false },
       dead:   { row: 3, frames: 4, fps: 8,  loop: false },
     },
@@ -110,6 +112,7 @@ const SPRITES = {
     frameWidth: 96, frameHeight: 96,
     scale: 1.1,
     walkFootY: [89, 89, 89, 89],
+    walkFrontX: 71,
     animations: {
       walk: { row: 0, frames: 4, fps: 8,  loop: true },
       hit:  { row: 1, frames: 2, fps: 10, loop: false },
@@ -120,6 +123,7 @@ const SPRITES = {
     frameWidth: 96, frameHeight: 96,
     scale: 1.2,
     walkFootY: [88, 88, 88, 88],
+    walkFrontX: 87,
     animations: {
       walk: { row: 0, frames: 4, fps: 8,  loop: true },
       hit:  { row: 1, frames: 2, fps: 10, loop: false },
@@ -130,8 +134,10 @@ const SPRITES = {
 const canvas = document.getElementById('game');
 function applyDifficulty() {
   const easy = canvas.dataset.difficulty === 'easy';
-  CONFIG.combat.missStunSec = easy ? 0.2 : 0.4;
-  CONFIG.combat.attackRange = easy ? 169 : 130;
+  const doom = !easy && canvas.dataset.player === 'hidden_normal';
+  const taekwondo = easy && canvas.dataset.player === 'hidden_easy';
+  CONFIG.combat.missStunSec = taekwondo ? 0 : (easy ? 0.2 : 0.4) * (doom ? 0.5 : 1);
+  CONFIG.combat.attackRange = (easy ? 169 : 130) * (doom ? 1.1 : 1);
   CONFIG.enemy.difficultySpeedMul = easy ? 0.9 : 1;
 }
 applyDifficulty();
@@ -142,11 +148,23 @@ function applyCharacter() {
     jia: { src: 'assets/player_jia_staff.png?v=2', bodyHeight: 116, footY: 122, visualBoost: 1.15 },
     jia_pink: { src: 'assets/player_jia_pink.png', bodyHeight: 122, footY: 124 },
     white_bear: { src: 'assets/player_white_bear.png', bodyHeight: 90, footY: 125 },
+    hidden_easy: { src: 'assets/player_hidden_taekwondo.png', bodyHeight: 116, footY: 126, taekwondo: true },
+    hidden_normal: { src: 'assets/player_hidden_masked_boy.png', bodyHeight: 112, footY: 124, hoverHeight: 8, laser: true },
   };
   const character = characters[canvas.dataset.player] || characters.jia;
   SPRITES.player.src = character.src;
   SPRITES.player.scale = 96 / character.bodyHeight * (character.visualBoost || 1);
   SPRITES.player.groundOffset = (128 - character.footY) * SPRITES.player.scale;
+  SPRITES.player.hoverHeight = character.hoverHeight || 0;
+  SPRITES.player.laser = character.laser || false;
+  SPRITES.player.taekwondo = character.taekwondo || false;
+  // 닥터둠 성훈은 헛공격 시 손을 뻗는 앞 두 프레임을 건너뛴다.
+  const miss = SPRITES.player.animations.miss;
+  miss.row = character.taekwondo ? 3 : 2;
+  miss.startFrame = character.laser ? 2 : 0;
+  miss.frames = character.taekwondo ? 4 : character.laser ? 2 : 3;
+  miss.fps = character.taekwondo ? 20 : character.laser ? 10 : 8;
+  SPRITES.player.animations.dead.row = character.taekwondo ? 4 : 3;
 }
 applyCharacter();
 const ctx = canvas.getContext('2d');
@@ -192,7 +210,7 @@ class Anim {
   frame() {
     const a = this.def();
     const f = Math.floor(this.t * a.fps);
-    return a.loop ? f % a.frames : Math.min(f, a.frames - 1);
+    return (a.startFrame || 0) + (a.loop ? f % a.frames : Math.min(f, a.frames - 1));
   }
   finished() {
     const a = this.def();
@@ -231,7 +249,7 @@ function drawActor(anim, x, y, facing, drawShape) {
 
 /* ---------- 임시 도형 (발 위치 0,0, 오른쪽을 본 모습) ---------- */
 function drawPlayerShape(c, anim) {
-  const name = anim.name, t = anim.t;
+  const name = anim.name === 'punch' ? 'attack' : anim.name, t = anim.t;
   let tilt = 0;
   if (name === 'dead') tilt = -Math.PI / 2 * Math.min(1, t * 3); // 뒤로 넘어짐
   if (name === 'miss') tilt = Math.sin(t * 30) * 0.12;           // 휘청
@@ -318,7 +336,7 @@ class Player {
   attack(dir) {
     this.facing = dir;
     this.state = 'attack';
-    this.anim.play('attack');
+    this.anim.play(SPRITES.player.taekwondo && Math.random() < 0.5 ? 'punch' : 'attack');
   }
 
   miss(dir) {
@@ -342,13 +360,39 @@ class Player {
     this.anim.update(dt);
     if (this.state === 'attack' && this.anim.finished()) this.setIdle();
     if (this.state === 'miss') {
-      this.stun -= dt;
-      if (this.stun <= 0) this.setIdle();
+      const wasStunned = this.stun > 0;
+      this.stun = Math.max(0, this.stun - dt);
+      if (this.stun === 0 && (wasStunned || this.anim.finished())) this.setIdle();
     }
   }
 
   draw() {
-    drawActor(this.anim, this.x, this.y, this.facing, drawPlayerShape);
+    const sprite = SPRITES.player;
+    const drawY = this.y - (this.state === 'dead' ? 0 : sprite.hoverHeight);
+    if (sprite.laser) this.drawLaser(drawY);
+    drawActor(this.anim, this.x, drawY, this.facing, drawPlayerShape);
+  }
+
+  drawLaser(drawY) {
+    // 공격 시트의 광선 프레임에 맞춰 사정거리 끝까지 에너지를 연장한다.
+    if (this.state !== 'attack' || this.anim.frame() !== 2) return;
+    const startX = this.x + this.facing * 15;
+    const endX = this.x + this.facing * CONFIG.combat.attackRange;
+    const y = drawY - 59;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.shadowColor = '#43ff35';
+    ctx.shadowBlur = 12;
+    ctx.strokeStyle = '#22e935';
+    ctx.lineWidth = 27;
+    ctx.beginPath();
+    ctx.moveTo(startX, y);
+    ctx.lineTo(endX, y);
+    ctx.stroke();
+    ctx.strokeStyle = '#e0ffd0';
+    ctx.lineWidth = 9;
+    ctx.stroke();
+    ctx.restore();
   }
 }
 
@@ -362,7 +406,11 @@ class Enemy {
     this.score = CONFIG.enemy.kinds[kind].score;  // 처치 시 점수
     this.state = 'walk';                      // walk | hit
     this.life = 0;                            // hit 이후 경과 시간
-    this.anim = new Anim(kind === 'enemy_3' ? 'enemyThird' : 'enemy' + (kind === 'blue' ? 'Blue' : 'Yellow'));
+    this.anim = new Anim(CONFIG.enemy.kinds[kind].sprite);
+  }
+
+  get hitX() {
+    return this.x + this.dir * enemyFrontOffset(this.kind);
   }
 
   hit() {
@@ -387,14 +435,30 @@ class Enemy {
     return !offscreen && this.life < CONFIG.combat.hitFlySec;
   }
 
-  draw() {
+  draw(attackable = false) {
     ctx.save();
     if (this.state === 'hit') {
       ctx.globalAlpha = Math.max(0, 1 - this.life / CONFIG.combat.hitFlySec);
     }
     drawActor(this.anim, this.x, this.y, this.dir, drawEnemyShape);
+    if (this.state === 'walk') {
+      // 이동 방향 앞쪽에 실제 공격 판정 위치를 표시한다.
+      ctx.beginPath();
+      ctx.arc(this.hitX, this.y + 9, 4, 0, Math.PI * 2);
+      ctx.fillStyle = attackable ? '#6dff87' : '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#1b2737';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
     ctx.restore();
   }
+}
+
+// 원본 스프라이트가 오른쪽을 보는 상태에서 투명 여백을 제외한 몸 앞쪽 경계.
+function enemyFrontOffset(kind) {
+  const sprite = SPRITES[CONFIG.enemy.kinds[kind].sprite];
+  return (sprite.walkFrontX - sprite.frameWidth / 2) * sprite.scale;
 }
 
 function spawnX(side) {
@@ -423,20 +487,20 @@ function withSpread(speed) {
 }
 
 // 동시 도달 시 사정거리 진입 ~ 접촉까지 두 번 클릭할 여유가 있는지
-function dualWindowOk(speed) {
-  const reactionSec = (CONFIG.combat.attackRange - CONFIG.combat.contactDist) / speed;
+function dualWindowOk(speed, kind) {
+  const reactionSec = (CONFIG.combat.attackRange + enemyFrontOffset(kind) - CONFIG.combat.contactDist) / speed;
   return reactionSec >= CONFIG.spawn.dualMinWindowSec;
 }
 
 // 이 방향에 새 적을 넣어도, 같은 방향 기존 적과 사정거리 진입 간격이 충분한지
 // (같은 방향 적이 겹쳐 연달아 도달해 피할 수 없게 되는 것을 막는다)
-function canSpawn(game, side, speed) {
+function canSpawn(game, side, speed, kind) {
   const px = CONFIG.player.x, range = CONFIG.combat.attackRange;
   const dir = side === 'left' ? 1 : -1;
-  const tNew = (Math.abs(spawnX(side) - px) - range) / speed;
+  const tNew = (Math.abs(spawnX(side) - px) - enemyFrontOffset(kind) - range) / speed;
   for (const e of game.enemies) {
     if (e.state !== 'walk' || e.dir !== dir) continue;
-    const tE = Math.max(0, Math.abs(e.x - px) - range) / e.speed;
+    const tE = Math.max(0, (e.hitX - px) * -dir - range) / e.speed;
     if (Math.abs(tNew - tE) < CONFIG.spawn.minArrivalGapSec) return false;
   }
   return true;
@@ -473,12 +537,12 @@ class Spawner {
     const kindSpeed = (k, b) => b * kinds[k].speedMul;
     let spawned = false;
 
-    // 1) 좌우 동시 스폰 (확률 + 두 번 클릭할 여유가 있을 때만; 가장 빠른 종류 기준으로 판정)
+    // 1) 좌우 동시 스폰 (확률 + 양쪽 모두 두 번 클릭할 여유가 있을 때만)
     const kL = pickKind(), kR = pickKind();
-    const fastest = Math.max(kindSpeed(kL, base), kindSpeed(kR, base));
-    if (Math.random() < CONFIG.spawn.dualChance && dualWindowOk(fastest) &&
-        canSpawn(game, 'left', kindSpeed(kL, base)) &&
-        canSpawn(game, 'right', kindSpeed(kR, base))) {
+    if (Math.random() < CONFIG.spawn.dualChance && dualWindowOk(kindSpeed(kL, base), kL) &&
+        dualWindowOk(kindSpeed(kR, base), kR) &&
+        canSpawn(game, 'left', kindSpeed(kL, base), kL) &&
+        canSpawn(game, 'right', kindSpeed(kR, base), kR)) {
       game.enemies.push(new Enemy('left', kindSpeed(kL, base), kL),
                         new Enemy('right', kindSpeed(kR, base), kR));
       spawned = true;
@@ -488,7 +552,7 @@ class Spawner {
       for (const side of order) {
         const kind = pickKind();
         const speed = withSpread(kindSpeed(kind, base));
-        if (canSpawn(game, side, speed)) {
+        if (canSpawn(game, side, speed, kind)) {
           game.enemies.push(new Enemy(side, speed, kind));
           spawned = true;
           break;
@@ -593,7 +657,7 @@ class Game {
 
   attack(dir) {
     const p = this.player;
-    if (p.state === 'miss') return;           // 경직 중에는 어떤 입력도 무시
+    if (p.stun > 0) return;                   // 경직 중에는 어떤 입력도 무시
 
     this.showBubble(dir);                     // 공격할 때마다 말풍선 대사
     const target = this.findTarget(dir);
@@ -621,7 +685,7 @@ class Game {
     for (const e of this.enemies) {
       if (e.state !== 'walk') continue;
       if (Math.sign(e.x - p.x) !== dir) continue;   // 방향이 다르면 제외
-      const d = Math.abs(e.x - p.x);
+      const d = Math.max(0, (e.hitX - p.x) * dir);
       if (d <= range && d < bestDist) {
         best = e;
         bestDist = d;
@@ -748,8 +812,11 @@ class Game {
       ctx.translate(Math.sin(this.shakeTime * 90) * 8 * k, 0);
     }
     drawBackground();
-    drawRangeGuide(this.player.x, CONFIG.combat.attackRange, keysHeld);
-    for (const e of this.enemies) e.draw();
+    const canAttack = this.state === 'playing' && this.player.stun === 0;
+    const leftTarget = canAttack ? this.findTarget(-1) : null;
+    const rightTarget = canAttack ? this.findTarget(1) : null;
+    drawRangeGuide(this.player.x, CONFIG.combat.attackRange, keysHeld, leftTarget, rightTarget);
+    for (const e of this.enemies) e.draw(e === leftTarget || e === rightTarget);
     this.player.draw();
     this.drawBubble();
     if (this.debug) this.drawDebug();
@@ -1044,23 +1111,23 @@ function drawScene(g) {
 // 방향키를 누르고 있는 동안 true (-1: 왼쪽, 1: 오른쪽)
 const keysHeld = { '-1': false, '1': false };
 
-// 사정거리 구간을 바닥에 항상 표시. 방향키를 누른 쪽은 더 진하게 강조
-function drawRangeGuide(px, range, held) {
+// 사정거리 구간을 바닥에 표시하고 실제 공격 가능 방향을 강조한다.
+function drawRangeGuide(px, range, held, leftTarget, rightTarget) {
   const gy = CONFIG.groundY;
-  const side = (dir, x) => {
+  const side = (dir, x, target) => {
     ctx.save();
-    ctx.fillStyle = held[dir] ? '#ffe66d' : '#22c8ff';
+    ctx.fillStyle = target ? '#6dff87' : held[dir] ? '#ffe66d' : '#22c8ff';
     ctx.fillRect(x, gy - 5, range, 10);
     ctx.strokeStyle = '#153b61';
     ctx.lineWidth = 3;
     ctx.strokeRect(x, gy - 5, range, 10);
-    ctx.strokeStyle = held[dir] ? '#fff9d6' : '#c9f5ff';
+    ctx.strokeStyle = target ? '#e2ffe7' : held[dir] ? '#fff9d6' : '#c9f5ff';
     ctx.lineWidth = 1;
     ctx.strokeRect(x + 2, gy - 3, range - 4, 6);
     ctx.restore();
   };
-  side(-1, px - range);
-  side(1, px);
+  side(-1, px - range, leftTarget);
+  side(1, px, rightTarget);
 }
 
 // 말풍선용 별 모양(폭발) 경로. 뾰족한 점과 안쪽 점을 번갈아 찍는다.

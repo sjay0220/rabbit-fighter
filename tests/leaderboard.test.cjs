@@ -80,8 +80,8 @@ function harness(adminEntry = false) {
   vm.runInContext(source, context);
   async function settle() { for (let i = 0; i < 15; i++) await new Promise(setImmediate); }
   function prepare(name) { get('nickname').value = name; listeners['game-preparing'](); }
-  function finish(score, difficulty = 'normal', newBest = true) {
-    listeners['game-finished']({ detail: { score, difficulty, character: 'jia_pink', newBest } });
+  function finish(score, difficulty = 'normal', newBest = true, character = 'jia_pink') {
+    listeners['game-finished']({ detail: { score, difficulty, character, newBest } });
   }
   async function register() {
     await get('score-save').click();
@@ -105,6 +105,28 @@ test('닉네임 없는 게임은 기록을 제출하지 않는다', async () => 
   await h.register();
   assert.equal(h.controls.writes, 0);
   assert.equal(h.get('score-dialog').open, true);
+});
+
+test('닥터둠 성훈의 기록은 보통 난이도에서만 제출할 수 있다', async () => {
+  const h = harness();
+  h.prepare('성훈');
+  h.finish(100, 'easy', true, 'hidden_normal');
+  assert.equal(h.get('score-save').hidden, true);
+  h.finish(100, 'normal', true, 'hidden_normal');
+  assert.equal(h.get('score-save').hidden, false);
+  await h.register();
+  assert.equal(h.records.get('leaderboards/normal/scores/test-user').character, 'hidden_normal');
+});
+
+test('태권 지아의 기록은 쉬움 난이도에서만 제출할 수 있다', async () => {
+  const h = harness();
+  h.prepare('지아');
+  h.finish(100, 'normal', true, 'hidden_easy');
+  assert.equal(h.get('score-save').hidden, true);
+  h.finish(100, 'easy', true, 'hidden_easy');
+  assert.equal(h.get('score-save').hidden, false);
+  await h.register();
+  assert.equal(h.records.get('leaderboards/easy/scores/test-user').character, 'hidden_easy');
 });
 
 test('최고 기록이어도 등록을 확정하기 전에는 저장하지 않고 취소할 수 있다', async () => {
@@ -226,6 +248,11 @@ test('게임은 난이도별 BEST를 비교하고 동점과 0점은 갱신으로
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8'), context);
   vm.runInContext(`
+    function enemyAtHitX(side, kind, hitX) {
+      const enemy = new Enemy(side, 170, kind);
+      enemy.x = hitX - enemy.dir * enemyFrontOffset(kind);
+      return enemy;
+    }
     game.score = 0; game.finishGame(); assert.equal(game.newBest, false);
     game.start(); game.score = 100; game.finishGame(); assert.equal(game.newBest, true);
     game.start(); game.score = 100; game.finishGame(); assert.equal(game.newBest, false);
@@ -234,5 +261,71 @@ test('게임은 난이도별 BEST를 비교하고 동점과 0점은 갱신으로
     assert.equal(game.best, 0);
     game.score = 30; game.finishGame(); assert.equal(game.newBest, true);
     canvas.dataset.difficulty = 'normal'; game.start(); assert.equal(game.best, 100);
+    canvas.dataset.player = 'hidden_normal'; applyDifficulty(); applyCharacter(); game.start();
+    assert.equal(CONFIG.combat.attackRange, 143);
+    assert.equal(CONFIG.combat.missStunSec, 0.2);
+    for (const kind of ['yellow', 'blue', 'enemy_3']) {
+      for (const dir of [-1, 1]) {
+        game.start();
+        const side = dir === -1 ? 'left' : 'right';
+        const boundaryEnemy = enemyAtHitX(side, kind, game.player.x + dir * 143);
+        const outsideEnemy = enemyAtHitX(side, kind, game.player.x + dir * 143.01);
+        assert.equal(boundaryEnemy.hitX, game.player.x + dir * 143);
+        assert.ok(Math.abs(boundaryEnemy.x - game.player.x) > 143);
+        game.enemies = [outsideEnemy, boundaryEnemy];
+        assert.equal(game.findTarget(dir), boundaryEnemy);
+        assert.equal(game.findTarget(-dir), null);
+        game.attack(dir);
+        assert.equal(boundaryEnemy.state, 'hit');
+        assert.equal(outsideEnemy.state, 'walk');
+        assert.equal(game.findTarget(dir), null);
+      }
+    }
+    assert.equal(SPRITES.player.laser, true);
+    assert.equal(SPRITES.player.hoverHeight, 8);
+    game.player.miss(1); assert.equal(game.player.stun, 0.2);
+    assert.equal(game.player.anim.frame(), 2);
+    game.player.drawLaser(game.player.y);
+    const enemy = enemyAtHitX('right', 'yellow', game.player.x + 100);
+    game.enemies = [enemy];
+    game.attack(1); assert.equal(enemy.state, 'walk');
+    game.player.update(0.11); assert.equal(game.player.anim.frame(), 3);
+    game.player.drawLaser(game.player.y);
+    game.player.update(0.1); game.attack(1); assert.equal(enemy.state, 'hit');
+    applyDifficulty(); assert.equal(CONFIG.combat.attackRange, 143);
+    canvas.dataset.player = 'usagi'; applyDifficulty(); applyCharacter();
+    assert.equal(CONFIG.combat.attackRange, 130);
+    assert.equal(CONFIG.combat.missStunSec, 0.4);
+    assert.equal(SPRITES.player.laser, false);
+    assert.equal(SPRITES.player.hoverHeight, 0);
+    game.player.miss(1); assert.equal(game.player.anim.frame(), 0);
+    canvas.dataset.difficulty = 'easy'; applyDifficulty();
+    assert.equal(CONFIG.combat.attackRange, 169);
+    assert.equal(CONFIG.combat.missStunSec, 0.2);
+    canvas.dataset.player = 'hidden_easy'; applyDifficulty(); applyCharacter(); game.start();
+    assert.equal(CONFIG.combat.attackRange, 169);
+    assert.equal(CONFIG.combat.missStunSec, 0);
+    assert.equal(SPRITES.player.animations.miss.row, 3);
+    assert.equal(SPRITES.player.animations.dead.row, 4);
+    game.attack(1); assert.equal(game.player.state, 'miss');
+    assert.equal(game.player.stun, 0);
+    assert.equal(game.shakeTime, 0);
+    const originalRandom = Math.random;
+    Math.random = () => 0.1;
+    const punchTarget = enemyAtHitX('right', 'blue', game.player.x + 169);
+    game.enemies.push(punchTarget);
+    game.attack(1); assert.equal(punchTarget.state, 'hit');
+    assert.equal(game.player.anim.name, 'punch'); assert.equal(game.player.anim.def().row, 2);
+    Math.random = () => 0.9;
+    const kickTarget = enemyAtHitX('left', 'enemy_3', game.player.x - 169);
+    game.enemies.push(kickTarget);
+    game.attack(-1); assert.equal(kickTarget.state, 'hit');
+    assert.equal(game.player.anim.name, 'attack'); assert.equal(game.player.anim.def().row, 1);
+    Math.random = originalRandom;
+    canvas.dataset.player = 'usagi'; applyDifficulty(); applyCharacter();
+    assert.equal(CONFIG.combat.missStunSec, 0.2);
+    assert.equal(SPRITES.player.taekwondo, false);
+    assert.equal(SPRITES.player.animations.miss.row, 2);
+    assert.equal(SPRITES.player.animations.dead.row, 3);
   `, context);
 });

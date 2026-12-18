@@ -12,6 +12,7 @@
   const characters = {
     usagi: '우사기', jia: '지아의 우사기',
     white_bear: '치이카와', jia_pink: '지아의 치이카와',
+    hidden_easy: '태권 지아', hidden_normal: '닥터둠 성훈',
   };
   const nickname = document.getElementById('nickname');
   const dialog = document.getElementById('leaderboard-dialog');
@@ -280,6 +281,8 @@
     if (!newBest) return;
     if (!Number.isSafeInteger(score) || score < 1 || score > 10000000 || !characters[character]) return;
     if (difficulty !== 'easy' && difficulty !== 'normal') return;
+    if (character === 'hidden_easy' && difficulty !== 'easy') return;
+    if (character === 'hidden_normal' && difficulty !== 'normal') return;
     offeredRecord = { score, difficulty, character };
     scoreSave.textContent = '점수판에 기록 남기기';
     scoreSave.disabled = false;

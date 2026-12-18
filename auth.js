@@ -10,6 +10,10 @@
   let unlocked = false;
   let selectedCharacter = null;
   let gameLoaded = false;
+  let hiddenCommandCount = 0;
+  let hiddenUnlocked = false;
+  const hiddenCards = document.querySelectorAll('[data-hidden-difficulty]');
+  const hiddenReveal = document.getElementById('hidden-reveal');
   let muted = false;
   const audioTracks = new Set();
   const muteButtons = document.querySelectorAll('.mute-toggle');
@@ -57,13 +61,57 @@
     rotateButton.setAttribute('aria-pressed', String(rotated));
     fitScreens();
   });
+
+  function selectCharacter(button) {
+    selectedCharacter = button ? button.dataset.character : null;
+    document.querySelectorAll('[data-character]').forEach(card => {
+      card.setAttribute('aria-pressed', String(card === button));
+    });
+    document.getElementById('character-start').disabled = !button;
+  }
+
+  function updateHiddenCharacters() {
+    const difficulty = document.querySelector('input[name="difficulty"]:checked').value;
+    hiddenCards.forEach(card => {
+      card.hidden = !hiddenUnlocked || card.dataset.hiddenDifficulty !== difficulty;
+      if (card.hidden && selectedCharacter === card.dataset.character) selectCharacter(null);
+    });
+    fitScreens();
+  }
+
+  function resetHiddenCharacters() {
+    hiddenCommandCount = 0;
+    hiddenUnlocked = false;
+    hiddenReveal.hidden = true;
+    document.getElementById('hidden-announcement').textContent = '';
+    updateHiddenCharacters();
+  }
+
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && !document.getElementById('character-screen').hidden) resetHiddenCharacters();
+  });
+
+  document.getElementById('hidden-command').addEventListener('click', () => {
+    if (hiddenUnlocked || ++hiddenCommandCount < 5) return;
+    hiddenUnlocked = true;
+    updateHiddenCharacters();
+    hiddenReveal.hidden = false;
+    document.getElementById('hidden-announcement').textContent = '히든 친구 등장!';
+  });
+  hiddenReveal.addEventListener('animationend', event => {
+    if (event.target === hiddenReveal) hiddenReveal.hidden = true;
+  });
+
   document.querySelectorAll('input[name="difficulty"]').forEach(input => {
     function updateSelection() {
       document.querySelectorAll('input[name="difficulty"]').forEach(radio => {
         radio.parentElement.classList.toggle('selected', radio.checked);
       });
     }
-    input.addEventListener('change', updateSelection);
+    input.addEventListener('change', () => {
+      updateSelection();
+      updateHiddenCharacters();
+    });
     updateSelection();
   });
 
@@ -80,16 +128,12 @@
 
   document.querySelectorAll('[data-character]').forEach(button => {
     button.addEventListener('click', () => {
-      selectedCharacter = button.dataset.character;
-      document.querySelectorAll('[data-character]').forEach(card => {
-        card.setAttribute('aria-pressed', String(card === button));
-      });
-      document.getElementById('character-start').disabled = false;
+      if (!button.hidden) selectCharacter(button);
     });
   });
 
   document.getElementById('character-start').addEventListener('click', () => {
-    if (!selectedCharacter) return;
+    if (!selectedCharacter || document.getElementById('character-start').disabled) return;
     window.dispatchEvent(new Event('game-preparing'));
     document.getElementById('score-submit-status').textContent = '';
     document.getElementById('game').dataset.player = selectedCharacter;
@@ -124,8 +168,9 @@
     document.getElementById('back-to-characters').hidden = true;
     document.body.classList.add('selecting');
     document.getElementById('character-screen').hidden = false;
-    fitScreens();
-    document.querySelector('[data-character][aria-pressed="true"]').focus();
+    resetHiddenCharacters();
+    const selectedCard = document.querySelector('[data-character][aria-pressed="true"]');
+    (selectedCard || document.querySelector('[data-character]')).focus();
   });
 
   document.getElementById('settings-reset').addEventListener('click', () => {
