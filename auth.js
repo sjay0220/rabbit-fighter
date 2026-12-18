@@ -10,6 +10,32 @@
   let unlocked = false;
   let selectedCharacter = null;
   let gameLoaded = false;
+  let muted = false;
+  const audioTracks = new Set();
+  const muteButtons = document.querySelectorAll('.mute-toggle');
+
+  // 배경음악과 효과음 모두 공통 음소거 설정을 사용한다.
+  window.gameAudio = {
+    create(src) {
+      const audio = new Audio(src);
+      audio.muted = muted;
+      audioTracks.add(audio);
+      return audio;
+    }
+  };
+
+  muteButtons.forEach(button => {
+    button.addEventListener('click', event => {
+      muted = !muted;
+      audioTracks.forEach(audio => { audio.muted = muted; });
+      muteButtons.forEach(toggle => {
+        toggle.setAttribute('aria-pressed', String(muted));
+        toggle.textContent = muted ? '음소거 ON' : '음소거 OFF';
+      });
+      // 게임 중 마우스나 터치로 누른 뒤에도 키보드 조작을 이어갈 수 있다.
+      if (button.id === 'game-mute' && event.detail > 0) button.blur();
+    });
+  });
   function fitScreens() {
     document.querySelectorAll('.selection-content, .password-card').forEach(panel => {
       const container = panel.parentElement;
@@ -25,6 +51,12 @@
   window.addEventListener('nickname-layout', fitScreens);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', fitScreens);
   requestAnimationFrame(fitScreens);
+  const rotateButton = document.getElementById('screen-rotate');
+  rotateButton.addEventListener('click', () => {
+    const rotated = document.body.classList.toggle('screen-rotated');
+    rotateButton.setAttribute('aria-pressed', String(rotated));
+    fitScreens();
+  });
   document.querySelectorAll('input[name="difficulty"]').forEach(input => {
     function updateSelection() {
       document.querySelectorAll('input[name="difficulty"]').forEach(radio => {

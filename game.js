@@ -17,7 +17,7 @@ const SHOUTS = [
 ];
 
 // 배경음악: 게임 시작(첫 클릭) 때 재생, 게임오버 때 정지
-const bgm = new Audio('assets/bgm.mp3');
+const bgm = window.gameAudio.create('assets/bgm.mp3');
 bgm.loop = true;
 bgm.volume = 0.4;
 
@@ -811,9 +811,9 @@ class Game {
     ctx.shadowOffsetY = 2;
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffffff';
-    txt(difficultyText, W - 28, 44);
+    txt(difficultyText, W - 28, 76);
     ctx.fillStyle = '#ffe681';
-    txt(bestText, W - 28, 78);
+    txt(bestText, W - 28, 110);
     ctx.restore();
   }
 
@@ -1125,7 +1125,11 @@ canvas.addEventListener('pointerdown', e => {
   }
   // 터치/펜: 화면 왼쪽 절반 = 왼쪽 공격, 오른쪽 절반 = 오른쪽 공격
   const rect = canvas.getBoundingClientRect();
-  game.onMouse(e.clientX - rect.left < rect.width / 2 ? -1 : 1);
+  const rotated = document.body.classList.contains('screen-rotated');
+  const leftHalf = rotated
+    ? e.clientY - rect.top < rect.height / 2
+    : e.clientX - rect.left < rect.width / 2;
+  game.onMouse(leftHalf ? -1 : 1);
 });
 
 // 방향키 누름 상태 추적 (사정거리 강조용). 공격 입력과 별개로 동작한다.

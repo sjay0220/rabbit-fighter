@@ -215,8 +215,8 @@ test('게임은 난이도별 BEST를 비교하고 동점과 0점은 갱신으로
     getContext: () => ({}), addEventListener() {} };
   const context = vm.createContext({
     document: { getElementById: () => canvas },
-    window: { addEventListener() {}, dispatchEvent() {} },
-    Audio: class { play() { return Promise.resolve(); } pause() {} },
+    window: { addEventListener() {}, dispatchEvent() {},
+      gameAudio: { create: () => ({ play() { return Promise.resolve(); }, pause() {} }) } },
     Image: class {},
     Event: class { constructor(type) { this.type = type; } },
     CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },

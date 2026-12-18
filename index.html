@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>지아카와의 토벌전</title>
-  <link rel="stylesheet" href="style.css?v=20261217-1">
+  <link rel="stylesheet" href="style.css?v=20261218-2">
 </head>
 <body class="locked">
   <main id="password-screen" aria-labelledby="password-title">
@@ -33,6 +33,10 @@
     </section>
   </main>
   <main id="character-screen" aria-labelledby="character-title" hidden>
+    <div class="selection-controls">
+      <button type="button" id="screen-rotate" aria-pressed="false">화면 회전</button>
+      <button type="button" class="mute-toggle" aria-label="음소거" aria-pressed="false">음소거 OFF</button>
+    </div>
     <div class="selection-content">
     <p class="selection-eyebrow">지아카와의 토벌전</p>
     <fieldset class="difficulty-selector">
@@ -78,6 +82,7 @@
   </main>
   <div id="game-container" hidden>
     <button type="button" id="back-to-characters" hidden>설정</button>
+    <button type="button" class="mute-toggle" id="game-mute" aria-label="음소거" aria-pressed="false">음소거 OFF</button>
     <canvas id="game" width="900" height="420" hidden></canvas>
     <div id="game-over-actions" hidden>
       <button type="button" id="score-save" hidden>점수판에 기록 남기기</button>
@@ -128,7 +133,7 @@
       </div>
     </form>
   </dialog>
-  <script src="leaderboard.js?v=20261217-1"></script>
-  <script src="auth.js?v=20261217-1"></script>
+  <script src="leaderboard.js?v=20261218-2"></script>
+  <script src="auth.js?v=20261218-2"></script>
 </body>
 </html>
