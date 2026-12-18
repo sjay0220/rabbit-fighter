@@ -136,8 +136,8 @@ function applyDifficulty() {
   const easy = canvas.dataset.difficulty === 'easy';
   const doom = !easy && canvas.dataset.player === 'hidden_normal';
   const taekwondo = easy && canvas.dataset.player === 'hidden_easy';
-  CONFIG.combat.missStunSec = taekwondo ? 0 : (easy ? 0.2 : 0.4) * (doom ? 0.5 : 1);
-  CONFIG.combat.attackRange = (easy ? 169 : 130) * (doom ? 1.1 : 1);
+  CONFIG.combat.missStunSec = (easy ? 0.2 : 0.4) * (doom ? 0.5 : 1);
+  CONFIG.combat.attackRange = (easy ? (taekwondo ? 170 : 160) : 130) * (doom ? 1.1 : 1);
   CONFIG.enemy.difficultySpeedMul = easy ? 0.9 : 1;
 }
 applyDifficulty();
