@@ -11,3 +11,7 @@ desktop.ini
 # Logs / temp
 *.log
 tmp/
+
+# Local dependencies and previews
+node_modules/
+previews/

@@ -17,6 +17,11 @@
   let muted = false;
   const audioTracks = new Set();
   const muteButtons = document.querySelectorAll('.mute-toggle');
+  const settingsButton = document.getElementById('back-to-characters');
+  const settingsDialog = document.getElementById('settings-confirm-dialog');
+  const countdown = document.getElementById('resume-countdown');
+  const gameCanvas = document.getElementById('game');
+  let countdownTimer = null;
 
   // 배경음악과 효과음 모두 공통 음소거 설정을 사용한다.
   window.gameAudio = {
@@ -34,7 +39,7 @@
       audioTracks.forEach(audio => { audio.muted = muted; });
       muteButtons.forEach(toggle => {
         toggle.setAttribute('aria-pressed', String(muted));
-        toggle.textContent = muted ? '음소거 ON' : '음소거 OFF';
+        toggle.title = muted ? '음소거 해제' : '음소거';
       });
       // 게임 중 마우스나 터치로 누른 뒤에도 키보드 조작을 이어갈 수 있다.
       if (button.id === 'game-mute' && event.detail > 0) button.blur();
@@ -55,11 +60,14 @@
   window.addEventListener('nickname-layout', fitScreens);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', fitScreens);
   requestAnimationFrame(fitScreens);
-  const rotateButton = document.getElementById('screen-rotate');
-  rotateButton.addEventListener('click', () => {
-    const rotated = document.body.classList.toggle('screen-rotated');
-    rotateButton.setAttribute('aria-pressed', String(rotated));
-    fitScreens();
+  const rotateButtons = document.querySelectorAll('.rotate-toggle');
+  rotateButtons.forEach(button => {
+    button.addEventListener('click', event => {
+      const rotated = document.body.classList.toggle('screen-rotated');
+      rotateButtons.forEach(toggle => toggle.setAttribute('aria-pressed', String(rotated)));
+      fitScreens();
+      if (button.id === 'game-rotate' && event.detail > 0) gameCanvas.focus({ preventScroll: true });
+    });
   });
 
   function selectCharacter(button) {
@@ -143,7 +151,7 @@
     document.getElementById('game').hidden = false;
     document.getElementById('game-container').hidden = false;
     document.getElementById('game-load-error').textContent = '';
-    document.getElementById('back-to-characters').hidden = false;
+    settingsButton.hidden = false;
     if (gameLoaded) {
       window.dispatchEvent(new Event('character-selected'));
       return;
@@ -151,26 +159,70 @@
     gameLoaded = true;
     const script = document.createElement('script');
     script.src = 'game.js' + assetVersion;
+    script.onload = () => {
+      if (settingsDialog.open || countdownTimer !== null) window.dispatchEvent(new Event('game-pause-requested'));
+    };
     script.onerror = () => {
       gameLoaded = false;
       script.remove();
-      document.getElementById('back-to-characters').click();
+      returnToCharacters();
       document.getElementById('game-load-error').textContent = '게임을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.';
       fitScreens();
     };
     document.body.appendChild(script);
   });
 
-  document.getElementById('back-to-characters').addEventListener('click', () => {
+  function returnToCharacters() {
+    if (settingsDialog.open) settingsDialog.close();
+    if (countdownTimer !== null) clearTimeout(countdownTimer);
+    countdownTimer = null;
+    countdown.hidden = true;
+    settingsButton.disabled = false;
     window.dispatchEvent(new Event('character-selection-opened'));
-    document.getElementById('game').hidden = true;
+    gameCanvas.hidden = true;
     document.getElementById('game-container').hidden = true;
-    document.getElementById('back-to-characters').hidden = true;
+    settingsButton.hidden = true;
     document.body.classList.add('selecting');
     document.getElementById('character-screen').hidden = false;
     resetHiddenCharacters();
     const selectedCard = document.querySelector('[data-character][aria-pressed="true"]');
     (selectedCard || document.querySelector('[data-character]')).focus();
+  }
+
+  settingsButton.addEventListener('click', () => {
+    if (settingsDialog.open || countdownTimer !== null) return;
+    window.dispatchEvent(new Event('game-pause-requested'));
+    settingsDialog.showModal();
+  });
+
+  document.getElementById('settings-confirm-yes').addEventListener('click', returnToCharacters);
+
+  function resumeCountdown() {
+    if (!settingsDialog.open) return;
+    settingsDialog.close();
+    settingsButton.disabled = true;
+    countdown.hidden = false;
+    let remaining = 3;
+    countdown.textContent = String(remaining);
+    function tick() {
+      remaining--;
+      if (remaining > 0) {
+        countdown.textContent = String(remaining);
+        countdownTimer = setTimeout(tick, 1000);
+      } else {
+        countdownTimer = null;
+        countdown.hidden = true;
+        settingsButton.disabled = false;
+        gameCanvas.focus({ preventScroll: true });
+        window.dispatchEvent(new Event('game-resume-requested'));
+      }
+    }
+    countdownTimer = setTimeout(tick, 1000);
+  }
+  document.getElementById('settings-confirm-no').addEventListener('click', resumeCountdown);
+  settingsDialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    resumeCountdown();
   });
 
   document.getElementById('settings-reset').addEventListener('click', () => {
@@ -200,10 +252,6 @@
         if (adminRequested) sessionStorage.setItem('jiakawa.adminEntry', '1');
         else sessionStorage.removeItem('jiakawa.adminEntry');
       } catch (_) {}
-      try { localStorage.setItem(storageKey, 'verified'); } catch (_) {
-        // 영구 저장이 제한되면 현재 탭 세션에 저장한다.
-        try { sessionStorage.setItem(storageKey, 'verified'); } catch (_) {}
-      }
       enterGame();
       if (adminRequested) window.dispatchEvent(new Event('admin-access-requested'));
       else window.dispatchEvent(new Event('admin-entry-cleared'));
@@ -235,8 +283,7 @@
   document.getElementById('password-backspace').addEventListener('click', () => erase());
   window.addEventListener('keydown', onKey);
 
-  let verified = false;
-  try { verified = localStorage.getItem(storageKey) === 'verified'; } catch (_) {}
-  try { verified ||= sessionStorage.getItem(storageKey) === 'verified'; } catch (_) {}
-  if (verified) enterGame();
+  // 이전 버전에서 저장한 인증 기록도 새 접속에는 사용하지 않는다.
+  try { localStorage.removeItem(storageKey); } catch (_) {}
+  try { sessionStorage.removeItem(storageKey); } catch (_) {}
 })();

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>지아카와의 토벌전</title>
+  <link rel="stylesheet" href="style.css?v=20261218-8">
+</head>
+<body class="locked">
+  <main id="password-screen" aria-labelledby="password-title">
+    <section class="password-card">
+      <span class="password-decoration" aria-hidden="true">✿</span>
+      <h1 id="password-title">우리만의 비밀 번호</h1>
+      <p class="password-hint">숫자 네 자리를 눌러 주세요</p>
+      <div id="password-digits" aria-label="입력한 번호" aria-live="polite">
+        <span>_</span><span>_</span><span>_</span><span>_</span>
+      </div>
+      <p id="password-error" role="alert"></p>
+      <div class="keypad" aria-label="숫자 키패드">
+        <button type="button" data-digit="1">1</button>
+        <button type="button" data-digit="2">2</button>
+        <button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button>
+        <button type="button" data-digit="5">5</button>
+        <button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button>
+        <button type="button" data-digit="8">8</button>
+        <button type="button" data-digit="9">9</button>
+        <button type="button" id="password-clear" class="keypad-action">지우기</button>
+        <button type="button" data-digit="0">0</button>
+        <button type="button" id="password-backspace" class="keypad-action" aria-label="한 자리 지우기">⌫</button>
+      </div>
+    </section>
+  </main>
+  <main id="character-screen" aria-labelledby="character-title" hidden>
+    <div class="selection-content">
+    <div class="selection-header">
+      <p class="selection-eyebrow">지아카와의 토벌전</p>
+      <div class="selection-controls">
+        <button type="button" id="screen-rotate" class="rotate-toggle" aria-label="화면 회전" title="화면 회전" aria-pressed="false">
+          <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="6" width="8" height="12" rx="1.5" transform="rotate(-35 12 12)"/>
+            <path d="M3 10a9 9 0 0 1 15-6l2 2m0-4v4h-4M21 14a9 9 0 0 1-15 6l-2-2m0 4v-4h4"/>
+          </svg>
+        </button>
+        <button type="button" class="mute-toggle" aria-label="음소거" title="음소거" aria-pressed="false">
+          <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+            <path class="sound-slash" d="M3 3l18 18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <fieldset class="difficulty-selector">
+      <legend>난이도 선택</legend>
+      <label><input type="radio" name="difficulty" value="easy"> 쉬움</label>
+      <label><input type="radio" name="difficulty" value="normal" checked> 보통</label>
+    </fieldset>
+    <h1 id="character-title">함께 토벌하러 갈 <button type="button" id="hidden-command">친구</button>는?</h1>
+    <p class="selection-description">캐릭터를 선택해 주세요</p>
+    <div class="character-list" role="group" aria-label="캐릭터 선택">
+      <button type="button" class="character-card" data-character="usagi" aria-pressed="false">
+        <span class="character-number">01</span>
+        <span class="character-art character-usagi" role="img" aria-label="우사기"></span>
+        <span class="character-name">우사기</span>
+        <span class="character-check" aria-hidden="true">✓</span>
+      </button>
+      <button type="button" class="character-card" data-character="jia" aria-pressed="false">
+        <span class="character-number">02</span>
+        <span class="character-art character-jia" role="img" aria-label="지아의 우사기"></span>
+        <span class="character-name">지아의 우사기</span>
+        <span class="character-check" aria-hidden="true">✓</span>
+      </button>
+      <button type="button" class="character-card" data-character="white_bear" aria-pressed="false">
+        <span class="character-number">03</span>
+        <span class="character-art character-white-bear" role="img" aria-label="치이카와"></span>
+        <span class="character-name">치이카와</span>
+        <span class="character-check" aria-hidden="true">✓</span>
+      </button>
+      <button type="button" class="character-card" data-character="jia_pink" aria-pressed="false">
+        <span class="character-number">04</span>
+        <span class="character-art character-jia-pink" role="img" aria-label="지아의 치이카와"></span>
+        <span class="character-name">지아의 치이카와</span>
+        <span class="character-check" aria-hidden="true">✓</span>
+      </button>
+      <button type="button" class="character-card hidden-character" data-character="hidden_easy" data-hidden-difficulty="easy" aria-pressed="false" hidden>
+        <span class="character-number">05</span>
+        <span class="character-art character-taekwondo" role="img" aria-label="태권 지아"></span>
+        <span class="character-name">태권 지아</span>
+        <span class="character-check" aria-hidden="true">✓</span>
+      </button>
+      <button type="button" class="character-card hidden-character" data-character="hidden_normal" data-hidden-difficulty="normal" aria-pressed="false" hidden>
+        <span class="character-number">05</span>
+        <span class="character-art character-doom" role="img" aria-label="닥터둠 성훈"></span>
+        <span class="character-name">닥터둠 성훈</span>
+        <span class="character-check" aria-hidden="true">✓</span>
+      </button>
+    </div>
+    <div class="selection-actions">
+      <button type="button" id="character-start" disabled>토벌하러 가기 <span aria-hidden="true">→</span></button>
+      <button type="button" id="leaderboard-open">토벌 랭킹</button>
+      <button type="button" id="settings-reset">초기화</button>
+    </div>
+    <p id="game-load-error" role="alert"></p>
+    </div>
+    <div id="hidden-reveal" aria-hidden="true" hidden><span>✦</span><strong>히든 친구 등장!</strong><span>✧</span></div>
+    <p id="hidden-announcement" class="visually-hidden" role="status"></p>
+  </main>
+  <div id="game-container" hidden>
+    <button type="button" id="back-to-characters" hidden>설정</button>
+    <div class="game-controls">
+      <button type="button" id="game-rotate" class="rotate-toggle" aria-label="화면 회전" title="화면 회전" aria-pressed="false">
+        <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="8" y="6" width="8" height="12" rx="1.5" transform="rotate(-35 12 12)"/>
+          <path d="M3 10a9 9 0 0 1 15-6l2 2m0-4v4h-4M21 14a9 9 0 0 1-15 6l-2-2m0 4v-4h4"/>
+        </svg>
+      </button>
+      <button type="button" class="mute-toggle" id="game-mute" aria-label="음소거" title="음소거" aria-pressed="false">
+        <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+          <path class="sound-slash" d="M3 3l18 18"/>
+        </svg>
+      </button>
+    </div>
+    <canvas id="game" width="900" height="420" tabindex="-1" hidden></canvas>
+    <div id="game-over-actions" hidden>
+      <button type="button" id="score-save" hidden>점수판에 기록 남기기</button>
+      <button type="button" id="game-restart">다시 하기</button>
+    </div>
+    <p id="score-submit-status" role="status"></p>
+    <div id="resume-countdown" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+  </div>
+  <dialog id="settings-confirm-dialog" aria-labelledby="settings-confirm-title">
+    <h2 id="settings-confirm-title">설정 메뉴로 이동하시겠습니까?</h2>
+    <div class="leaderboard-actions">
+      <button type="button" id="settings-confirm-yes">네</button>
+      <button type="button" id="settings-confirm-no" autofocus>아니요</button>
+    </div>
+  </dialog>
+  <dialog id="score-dialog" aria-labelledby="score-title">
+    <h2 id="score-title">최고 기록을 남길까요?</h2>
+    <p id="score-summary"></p>
+    <form id="score-form">
+      <label class="nickname-label">점수판 닉네임
+        <input id="nickname" maxlength="12" placeholder="최대 12자" autocomplete="nickname" required>
+      </label>
+      <div class="leaderboard-actions">
+        <button type="submit" id="score-confirm">등록하기</button>
+        <button type="button" id="score-cancel">취소</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="leaderboard-dialog" aria-labelledby="leaderboard-title">
+    <h2 id="leaderboard-title">토벌 랭킹</h2>
+    <div class="leaderboard-tabs" role="group" aria-label="점수판 난이도">
+      <button type="button" data-ranking="easy" aria-pressed="false">쉬움</button>
+      <button type="button" data-ranking="normal" aria-pressed="true">보통</button>
+    </div>
+    <p id="leaderboard-status" role="status"></p>
+    <p id="admin-status" role="status" hidden>관리자 모드 · 기록을 삭제할 수 있습니다</p>
+    <ol id="leaderboard-list"></ol>
+    <div class="leaderboard-actions">
+      <button type="button" id="leaderboard-refresh">새로고침</button>
+      <button type="button" id="score-retry" hidden>기록 다시 등록</button>
+      <button type="button" id="admin-login-open" hidden>관리자 로그인</button>
+      <button type="button" id="admin-logout" hidden>관리자 로그아웃</button>
+      <button type="button" id="leaderboard-close">닫기</button>
+    </div>
+  </dialog>
+  <dialog id="admin-dialog" aria-labelledby="admin-title">
+    <h2 id="admin-title">관리자 로그인</h2>
+    <p>관리자 계정으로 로그인해 기록을 관리하세요.</p>
+    <form id="admin-form">
+      <label>이메일<input id="admin-email" type="email" autocomplete="username" required></label>
+      <label>비밀번호<input id="admin-password" type="password" autocomplete="current-password" required></label>
+      <p id="admin-error" role="alert"></p>
+      <div class="leaderboard-actions">
+        <button type="submit" id="admin-login-submit">로그인</button>
+        <button type="button" id="admin-login-close">닫기</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="leaderboard.js?v=20261218-6"></script>
+  <script src="auth.js?v=20261218-14"></script>
+</body>
+</html>

@@ -21,9 +21,7 @@ service cloud.firestore {
           && data.keys().hasOnly(['nickname', 'score', 'character', 'updatedAt'])
           && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 12
           && data.score is int && data.score > 0 && data.score <= 10000000
-          && (data.character in ['usagi', 'jia', 'white_bear', 'jia_pink']
-            || (difficulty == 'easy' && data.character == 'hidden_easy')
-            || (difficulty == 'normal' && data.character == 'hidden_normal'))
+          && data.character is string
           && data.updatedAt == request.time;
       }
       allow get: if request.auth != null && request.auth.uid == uid;

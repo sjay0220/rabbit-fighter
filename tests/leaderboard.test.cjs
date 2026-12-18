@@ -233,12 +233,14 @@ test('관리자는 확인 후 기록을 삭제하고 로그아웃하면 삭제 �
 
 test('게임은 난이도별 BEST를 비교하고 동점과 0점은 갱신으로 처리하지 않는다', () => {
   const stored = new Map();
+  const music = { playing: false, currentTime: 0, play() { this.playing = true; return Promise.resolve(); },
+    pause() { this.playing = false; } };
   const canvas = { dataset: { player: 'usagi', difficulty: 'normal' },
     getContext: () => ({}), addEventListener() {} };
   const context = vm.createContext({
     document: { getElementById: () => canvas },
     window: { addEventListener() {}, dispatchEvent() {},
-      gameAudio: { create: () => ({ play() { return Promise.resolve(); }, pause() {} }) } },
+      gameAudio: { create: () => music } },
     Image: class {},
     Event: class { constructor(type) { this.type = type; } },
     CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
@@ -327,5 +329,21 @@ test('게임은 난이도별 BEST를 비교하고 동점과 0점은 갱신으로
     assert.equal(SPRITES.player.taekwondo, false);
     assert.equal(SPRITES.player.animations.miss.row, 2);
     assert.equal(SPRITES.player.animations.dead.row, 3);
+    game.start();
+    const pausedEnemy = enemyAtHitX('right', 'yellow', game.player.x + 100);
+    game.enemies = [pausedEnemy];
+    game.score = 25; game.combo = 3; game.elapsed = 4; bgm.currentTime = 7;
+    const enemyX = pausedEnemy.x, spawnTimer = game.spawner.timer;
+    game.pause();
+    assert.equal(bgm.playing, false);
+    game.update(0.05); game.attackInput(1); game.onRestartKey();
+    assert.equal(game.elapsed, 4);
+    assert.equal(game.score, 25); assert.equal(game.combo, 3);
+    assert.equal(pausedEnemy.x, enemyX); assert.equal(pausedEnemy.state, 'walk');
+    assert.equal(game.spawner.timer, spawnTimer);
+    game.resume(); assert.equal(bgm.playing, true); assert.equal(bgm.currentTime, 7);
+    game.attackInput(1); assert.equal(game.score, 29); assert.equal(pausedEnemy.state, 'hit');
+    game.finishGame(); game.pause(); game.overTimer = 1; game.tryRestart();
+    assert.equal(game.state, 'over'); game.resume(); assert.equal(bgm.playing, false);
   `, context);
 });

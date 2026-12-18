@@ -603,6 +603,7 @@ class Game {
 
   // 새 판 준비 (state는 호출하는 쪽에서 정함)
   reset() {
+    this.paused = false;
     this.best = loadBest();
     this.player = new Player();
     this.enemies = [];
@@ -627,9 +628,22 @@ class Game {
     bgm.play().catch(() => {});               // 사용자 입력 직후라 재생이 허용됨
   }
 
+  pause() {
+    if (this.paused) return;
+    this.paused = true;
+    bgm.pause();
+  }
+
+  resume() {
+    if (!this.paused) return;
+    this.paused = false;
+    if (this.state === 'playing' || this.state === 'dying') bgm.play().catch(() => {});
+  }
+
   /* ----- 입력 ----- */
   // dir: -1 = 왼쪽, +1 = 오른쪽
   attackInput(dir) {
+    if (this.paused) return;
     if (this.state === 'title') return this.start();
     if (this.state !== 'playing') return;
     this.attack(dir);
@@ -646,18 +660,19 @@ class Game {
   }
 
   onRestartKey() {                            // R / Space
+    if (this.paused) return;
     if (this.state === 'title') return this.start();
     if (this.state === 'over') this.tryRestart();
   }
 
   tryRestart() {
-    if (this.overTimer < CONFIG.ui.restartLockSec) return;   // 게임오버 직후 입력 무시
+    if (this.paused || this.overTimer < CONFIG.ui.restartLockSec) return;   // 게임오버 직후 입력 무시
     this.start();
   }
 
   attack(dir) {
     const p = this.player;
-    if (p.stun > 0) return;                   // 경직 중에는 어떤 입력도 무시
+    if (this.paused || p.stun > 0) return;     // 일시정지 또는 경직 중에는 입력 무시
 
     this.showBubble(dir);                     // 공격할 때마다 말풍선 대사
     const target = this.findTarget(dir);
@@ -756,6 +771,7 @@ class Game {
 
   /* ----- 갱신 ----- */
   update(dt) {
+    if (this.paused) return;
     this.updateTexts(dt);
     if (this.bubble && (this.bubble.life -= dt) <= 0) this.bubble = null;
     if (this.shakeTime > 0) this.shakeTime -= dt;
@@ -812,7 +828,7 @@ class Game {
       ctx.translate(Math.sin(this.shakeTime * 90) * 8 * k, 0);
     }
     drawBackground();
-    const canAttack = this.state === 'playing' && this.player.stun === 0;
+    const canAttack = !this.paused && this.state === 'playing' && this.player.stun === 0;
     const leftTarget = canAttack ? this.findTarget(-1) : null;
     const rightTarget = canAttack ? this.findTarget(1) : null;
     drawRangeGuide(this.player.x, CONFIG.combat.attackRange, keysHeld, leftTarget, rightTarget);
@@ -1166,8 +1182,14 @@ loadSprites();
 window.addEventListener('game-restart-requested', () => {
   if (game.state === 'over') game.tryRestart();
 });
+window.addEventListener('game-pause-requested', () => {
+  game.pause();
+  keysHeld[-1] = keysHeld[1] = false;
+});
+window.addEventListener('game-resume-requested', () => game.resume());
 window.addEventListener('character-selection-opened', () => {
   game.state = 'title';
+  game.paused = false;
   bgm.pause();
   keysHeld[-1] = keysHeld[1] = false;
 });
@@ -1203,7 +1225,7 @@ canvas.addEventListener('pointerdown', e => {
 const DIR_OF_KEY = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
 
 window.addEventListener('keydown', e => {
-  if (canvas.hidden) return;
+  if (canvas.hidden || game.paused) return;
   if (document.querySelector('dialog[open]') || e.target.closest('input, button')) return;
   if (DIR_OF_KEY[e.code] !== undefined) keysHeld[DIR_OF_KEY[e.code]] = true;
   if (e.repeat) return;                       // 키를 누르고 있어도 연속 공격 방지

@@ -1,0 +1,31 @@
+{
+  "name": "two-click-fighter",
+  "version": "1.0.0",
+  "description": "클릭으로 우사기를 처치하는 2D 캔버스 액션 게임입니다.",
+  "main": "auth.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sjay0220/rabbit-fighter.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sjay0220/rabbit-fighter/issues"
+  },
+  "homepage": "https://github.com/sjay0220/rabbit-fighter#readme",
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}
