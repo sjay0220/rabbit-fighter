@@ -15,6 +15,12 @@ const SHOUTS = [
   '푸라라라',
   '하아?',
 ];
+const CHIIKAWA_SHOUTS = ['싫어!', '안돼!!', '야다!!'];
+const CHARACTER_SHOUTS = {
+  white_bear: CHIIKAWA_SHOUTS,
+  jia_pink: CHIIKAWA_SHOUTS,
+  hidden_easy: ['얍!', '호잇!', '야호!'],
+};
 
 // 배경음악: 게임 시작(첫 클릭) 때 재생, 게임오버 때 정지
 const bgm = window.gameAudio.create('assets/bgm.mp3');
@@ -709,9 +715,10 @@ class Game {
     return best;
   }
 
-  // 공격 시 말풍선을 띄운다. 대사는 SHOUTS 중 무작위.
+  // 공격 시 선택한 캐릭터의 대사 중 하나를 무작위로 띄운다.
   showBubble(dir) {
-    const text = SHOUTS[Math.floor(Math.random() * SHOUTS.length)];
+    const shouts = CHARACTER_SHOUTS[canvas.dataset.player] || SHOUTS;
+    const text = shouts[Math.floor(Math.random() * shouts.length)];
     this.bubble = { text, dir, life: CONFIG.ui.bubbleSec, max: CONFIG.ui.bubbleSec };
   }
 
